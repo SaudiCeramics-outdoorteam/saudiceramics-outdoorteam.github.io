@@ -1156,7 +1156,7 @@ function colGallery(sp,t){const L=colImgs(t);if(!L.length)return false;const ph=
   const big=sp.querySelector("#tPhoto");big.onclick=()=>{if(!cvOpen(t,{z:tileZone,list:[]}))zoom(big.src,t.name)};
   sp.querySelectorAll(".gal button").forEach(b=>b.onclick=()=>{big.src=L[+b.dataset.g][1];sp.querySelectorAll(".gal button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))});return true}
 function alsoSizes(t){const L=sibs(t);if(L.length<2)return"";const mx=Math.max(...L.map(x=>Math.max(+x.w,+x.h)));const K=88/mx;
-  return `<div class="also"><span>نفس التصميم متوفر بالمقاسات:</span><div class="alsorow">${L.map(x=>{const w=Math.min(+x.w,+x.h),h=Math.max(+x.w,+x.h);return `<figure class="${x===t?"on":""}"><i style="width:${Math.max(8,w*K)}px;height:${Math.max(8,h*K)}px"><img alt="" src="${x.thumb}"></i><figcaption><bdi dir="ltr">${tSize(x)}</bdi> · ${x.t} سم<br>${x.code}</figcaption></figure>`}).join("")}</div></div>`}
+  return `<div class="also"><div class="alsot">نفس التصميم متوفر بالمقاسات:</div><table class="alsotb"><tr>${L.map(x=>{const w=Math.min(+x.w,+x.h),h=Math.max(+x.w,+x.h);return `<td class="alsob${x===t?" on":""}"><div class="alsoi" style="width:${Math.round(Math.max(8,w*K))}px;height:${Math.round(Math.max(8,h*K))}px;background-image:url('${famPics(x)[1]||x.thumb}')"></div></td>`}).join("")}</tr><tr>${L.map(x=>`<td class="alsoc${x===t?" on":""}"><b dir="ltr">${tSize(x)}</b><span>سماكة ${x.t} سم</span><span dir="ltr">${x.code}</span></td>`).join("")}</tr></table></div>`}
 {const css=document.createElement("style");css.textContent=`.tgrid button{position:relative}.tmul{position:absolute;top:6px;left:6px;background:var(--accent);color:#fff;font-style:normal;font-size:11px;line-height:1;padding:4px 7px;border-radius:999px;z-index:1}
 .szboard{margin:10px 0}.szboard h4{margin:0 0 6px;font-size:14px}.szboard small{color:var(--muted);font-weight:400}
 .szrow{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 12px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--solid)}
@@ -1165,13 +1165,11 @@ function alsoSizes(t){const L=sibs(t);if(L.length<2)return"";const mx=Math.max(.
 .szb span{font-size:12px;white-space:nowrap}.szb[aria-pressed=true] i{outline:2px solid var(--accent);outline-offset:2px}.szb[aria-pressed=true] span{color:var(--accent);font-weight:600}
 .gal{display:flex;gap:6px;overflow-x:auto;margin:6px 0 8px}.gal button{flex:none;width:64px;border:2px solid transparent;border-radius:6px;padding:0;background:none;cursor:pointer;color:inherit;font:inherit}
 .gal button img{width:100%;height:46px;object-fit:cover;border-radius:4px;display:block}.gal button span{font-size:10px;display:block;text-align:center}.gal button[aria-pressed=true]{border-color:var(--accent)}
-.also{margin-top:8px}.also>span{font-size:12px;color:#6b6457}.alsorow{display:inline-flex;flex-wrap:wrap;align-items:flex-end;gap:8px 14px;margin-top:4px;padding:8px 10px;background:#e8ecee;border-radius:6px}
-.also figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:3px}.also i{display:block;overflow:hidden;border:1px solid #8c959b;box-shadow:0 4px 8px -4px rgba(0,0,0,.45)}.also i img{width:100%;height:100%;object-fit:cover;display:block}
-.also figcaption{font-size:10.5px;text-align:center;line-height:1.3;color:#555}.also figure.on i{border:2px solid #1f4e8c}.also figure.on figcaption{color:#1f4e8c;font-weight:600}`;document.head.appendChild(css)}
+.also{margin-top:8px}.alsot{font-size:12px;color:#6b6457;margin-bottom:4px}.alsotb{border-collapse:separate;border-spacing:12px 4px;background:#e8ecee;border-radius:6px}.also table.alsotb{width:auto!important;margin:0}.also .alsotb td{text-align:center!important;vertical-align:bottom!important;padding:0 4px!important;border:0!important}.alsoc b,.alsoc span{display:block;text-align:center}.alsoi{display:inline-block;background-size:cover;background-position:center;border:1px solid #8c959b}.alsob.on .alsoi{border:2px solid #1f4e8c}.also .alsotb td.alsoc{font-size:10.5px;color:#555;line-height:1.4;vertical-align:top!important;padding-top:4px!important}.alsoc b{font-size:12px}.alsoc.on{color:#1f4e8c;font-weight:600}`;document.head.appendChild(css)}
 
 /* ---------- gallery-style cards + collection catalogue pages ---------- */
 const LKA={Wood:"خشبي",Travertine:"ترافرتين",Marble:"رخامي",Cement:"إسمنتي",Terrazzo:"تيرازو",Stone:"حجري"},TNA={White:"أبيض وفاتح",Beige:"بيج وكريمي",Grey:"رمادي",Dark:"غامق",Brown:"بني"},TYA={Wall:"جدار",Floor:"أرضية",Decor:"ديكور","Wall Decor":"ديكور جدار"};
-const NC=p=>p?"data/nc/"+p:null;
+const NC=p=>p?"data/nc/"+p:null;const colData=()=>COL;
 function famPics(t){const f=famOf(t);if(!f)return[t.thumb,null,t.thumb];
   if(f.l==="Porcelain"){const m=f.im[t.code]||{},a=Object.values(f.im).find(x=>x.t)||{};return[NC(m.t||f.t||a.t||m.r||a.r),NC(m.f||m.d||a.f),NC(m.r||a.r)]}
   return[NC(f.t||f.r),NC((f.sw||[])[0]||f.d),NC(f.r)]}
@@ -1282,7 +1280,7 @@ let CV=null;
 const cvEl=document.createElement("div");cvEl.id="cvDlg";cvEl.hidden=true;cvEl.setAttribute("role","dialog");cvEl.setAttribute("aria-modal","true");cvEl.setAttribute("aria-label","تفاصيل التصميم");
 cvEl.innerHTML=`<div class="cvw"><div class="cvst"><button type="button" class="cvb cvx2" data-cv="x" aria-label="إغلاق">×</button><div class="cvbig"><img id="cvImg" alt=""></div><div class="cvv" id="cvViews"></div></div><div class="cvsd" id="cvSide"></div></div>`;
 document.body.appendChild(cvEl);
-{const css=document.createElement("style");css.textContent=`#cvDlg{position:fixed;inset:0;z-index:90;background:var(--solid);color:var(--fg)}#cvDlg[hidden]{display:none}
+{const css=document.createElement("style");css.textContent=`#cvDlg{position:fixed;inset:0;z-index:85;background:var(--solid);color:var(--fg)}#cvDlg[hidden]{display:none}
 .cvw{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);height:100%}
 .cvst{position:relative;background:#111;display:flex;flex-direction:column;min-height:0}.cvbig{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;cursor:zoom-in}.cvbig img{max-width:100%;max-height:100%;object-fit:contain}
 .cvv{display:flex;gap:8px;padding:10px;overflow-x:auto}.cvv button{flex:none;position:relative;width:86px;height:62px;padding:0;border:2px solid transparent;border-radius:5px;overflow:hidden;background:none;cursor:pointer}
@@ -1325,9 +1323,9 @@ function cvRender(){const {f,o}=CV,P=f.l==="Porcelain";let row=f.it.find(r=>r[0]
    <h4>الصنف المختار</h4><table class="cvt"><tr><th>الكود</th><td class="cd">${row[0]}</td></tr><tr><th>المقاس</th><td><bdi dir="ltr">${+row[1]}×${+row[2]}</bdi> سم${thk?` · سماكة <bdi dir="ltr">${thk}</bdi> سم`:""}</td></tr>
    ${row[4]?`<tr><th>السطح</th><td dir="ltr" style="text-align:right">${esc(row[4])}</td></tr>`:""}${row[3]?`<tr><th>النوع</th><td>${TYA[row[3]]||esc(row[3])}</td></tr>`:""}${(x[1]||f.ap)?`<tr><th>الاستخدام</th><td dir="ltr" style="text-align:right">${esc(x[1]||f.ap)}</td></tr>`:""}
    ${P?`<tr><th>الحواف</th><td>مشطوفة (Rectified)</td></tr>`:""}${x[2]?`<tr><th>عدد الوجوه</th><td>${esc(x[2])}</td></tr>`:""}</table>
-   <div class="cvact">${z?(ok?`<button type="button" class="btn" data-cv="apply">${tileSel[z]===t?"مركّب على البيت ✓ · شوفه":"طبّق على البيت"}</button>`:`<span class="cvnote">${inSite?"هذا المقاس ما يناسب هذا المكان، اختر مقاس ثاني.":"هذا الصنف غير مضاف بالموقع بعد."}</span>`):""}
+   <div class="cvact">${o.onApply&&t?`<button type="button" class="btn" data-cv="apply">طبّق على البيت</button>`:""}${z?(ok?`<button type="button" class="btn" data-cv="apply">${tileSel[z]===t?"مركّب على البيت ✓ · شوفه":"طبّق على البيت"}</button>`:`<span class="cvnote">${inSite?"هذا المقاس ما يناسب هذا المكان، اختر مقاس ثاني.":"هذا الصنف غير مضاف بالموقع بعد."}</span>`):""}
    ${o.pick&&t?`<button type="button" class="btn${o.pick.has(t.code)?"":" ghost"}" data-cv="pick">${o.pick.has(t.code)?"✓ بالكتالوج":"أضف للكتالوج"}</button>`:""}
-   <button type="button" class="btn ghost" data-cv="copy">نسخ الكود</button><a class="btn ghost" href="collections.html#${f.id||""}" target="_blank" rel="noopener">صفحة المجموعات ↗</a></div>`;
+   ${z&&ok?`<button type="button" class="btn ghost" data-cv="cart">🛒 أضف هذا المقاس للسلة</button>`:""}${t?`<button type="button" class="btn ghost" data-cv="ds">📄 ورقة المواصفات</button>`:""}<button type="button" class="btn ghost" data-cv="copy">نسخ الكود</button><a class="btn ghost" href="collections.html#${f.id||""}" target="_blank" rel="noopener">صفحة المجموعات ↗</a></div>`;
 }
 cvEl.addEventListener("click",async e=>{if(!CV)return;const b=e.target.closest("button");if(!b){if(e.target.closest(".cvbig")){const i=document.getElementById("cvImg");zoom(i.src,CV.f.n)}return}
   if(b.dataset.cvv!=null){CV.v=+b.dataset.cvv;cvRender();return}
@@ -1335,7 +1333,10 @@ cvEl.addEventListener("click",async e=>{if(!CV)return;const b=e.target.closest("
   const a=b.dataset.cv,t=TILES.find(x=>x.code===CV.code),o=CV.o;
   if(a==="x")cvClose();
   else if(a==="prev"||a==="next"){const L=o.list,li=L.findIndex(q=>famOf(q)===CV.f);const q=L[(li+(a==="next"?1:-1)+L.length)%L.length];if(q){if(famOf(q)){CV.f=famOf(q);CV.code=q.code;CV.v=0;cvRender();document.getElementById("cvSide").scrollTop=0}}}
+  else if(a==="apply"&&t&&o.onApply){cvClose();o.onApply(t)}
   else if(a==="apply"&&t){const z=o.z,s=zstate(z);cvClose();if(tileSel[z]!==t){s.boxes=null;if(s.size&&s.size!==sizeKey(t))s.size=null;if(s.th&&s.th!==t.t)s.th=null;await applyTile(z,t)}}
+  else if(a==="cart"&&t){const z=o.z,s=zstate(z);cvClose();if(tileSel[z]!==t){s.boxes=null;if(s.size&&s.size!==sizeKey(t))s.size=null;if(s.th&&s.th!==t.t)s.th=null;await applyTile(z,t)}setTimeout(()=>{const b2=document.getElementById("tAdd");if(b2){b2.scrollIntoView({block:"center",behavior:"smooth"});b2.click()}},350)}
+  else if(a==="ds"&&t){b.disabled=true;const L=await officialDS(t);b.disabled=false;if(L&&L.length)zoomList(L,`ورقة المواصفات · ${tSize(t)} · ${t.t} سم`);else{try{const r=await pageImg(t);if(r&&r.sheet)return zoom(r.sheet,"ورقة المواصفات")}catch(e){}say("ما في ورقة مواصفات لهذا المقاس حالياً")}}
   else if(a==="pick"&&t){o.pick.toggle(t.code);cvRender()}
   else if(a==="copy"){try{await navigator.clipboard.writeText(CV.code);say("تم نسخ الكود "+CV.code)}catch(err){say(CV.code)}}});
 addEventListener("keydown",e=>{if(!CV||cvEl.hidden)return;if(e.key==="Escape"){cvClose();e.stopPropagation()}});
@@ -1356,14 +1357,14 @@ function renderTiles(host,z){tileHost=host;tileZone=z;
    <div class="tfilt"><span>السماكة</span><div class="chips">${["الكل",...ths].map(v=>`<button type="button" data-th="${v}" aria-pressed="${(s.th||"الكل")===v}">${v==="الكل"?v:v+" سم"}</button>`).join("")}</div></div>
    ${COL?`<div class="tfilt"><span>المجموعة</span><div class="chips"><button type="button" data-col="0" aria-pressed="${!s.col}">كل التصاميم</button><button type="button" data-col="1" aria-pressed="${!!s.col}">تصاميم بأكثر من مقاس</button></div></div>`:""}
    <p class="fine" style="margin:6px 0 0">${shown.length} تصميم</p>
-   ${COL?`<div class="prods tgrid gv"><button type="button" class="raw" data-i="-1" aria-pressed="${!cur}"><span class="gph">${z==="facade"?"بلوك":"بدون بلاط"}</span></button>${shown.map((t,i)=>`<button type="button" data-i="${i}" aria-pressed="${cur===t||(!s.size&&!!cur&&!!famOf(t)&&famOf(cur)===famOf(t))}" title="${esc(t.name)} · ${t.code}">${famCard(t,z,!!s.size)}</button>`).join("")}</div>`:`<div class="prods tgrid"><button type="button" class="raw" data-i="-1" aria-pressed="${!cur}">${z==="facade"?"بلوك":"بدون"}</button>${shown.map((t,i)=>`<button type="button" data-i="${i}" aria-pressed="${cur===t}" title="${esc(t.name)} · ${t.code}"><i class="tt" role="img" aria-label="${esc(t.name)}" style="background-image:url(${t.thumb})"></i><span>${esc(t.name.replace(/^Ceramic (Wall|Floor) Tile /,""))}</span>${t.w?`<em class="tsz" dir="ltr">${tSize(t)}</em>`:""}${COL&&nSz(t,z)>1?`<em class="tmul">${nSz(t,z)} مقاسات</em>`:""}</button>`).join("")}</div>`}
+   ${COL?`<div class="prods tgrid gv"><button type="button" class="raw" data-i="-1" aria-pressed="${!cur}"><span class="gph">${z==="facade"?"بلوك":"بدون بلاط"}</span></button>${shown.map((t,i)=>`<button type="button" data-i="${i}" aria-pressed="${cur===t||(!s.size&&!!cur&&!!famOf(t)&&famOf(cur)===famOf(t))}" title="${esc(t.name)} · ${t.code}">${famCard(t,z,!!s.size,famOf(t)?`<span class="gdet" data-det="1" title="كل الصور والمقاسات">تفاصيل ⤢</span>`:"")}</button>`).join("")}</div>`:`<div class="prods tgrid"><button type="button" class="raw" data-i="-1" aria-pressed="${!cur}">${z==="facade"?"بلوك":"بدون"}</button>${shown.map((t,i)=>`<button type="button" data-i="${i}" aria-pressed="${cur===t}" title="${esc(t.name)} · ${t.code}"><i class="tt" role="img" aria-label="${esc(t.name)}" style="background-image:url(${t.thumb})"></i><span>${esc(t.name.replace(/^Ceramic (Wall|Floor) Tile /,""))}</span>${t.w?`<em class="tsz" dir="ltr">${tSize(t)}</em>`:""}${COL&&nSz(t,z)>1?`<em class="tmul">${nSz(t,z)} مقاسات</em>`:""}</button>`).join("")}</div>`}
    <div class="spec" id="tspec"></div>`;
   host.querySelectorAll("[data-surf]").forEach(b=>b.onclick=()=>{const k=b.dataset.surf;if(grp==="living"){livingCat=k;renderTiles(host,k);syncNav("living")}else{bathCat={ball:"ball",floor:"bfloor",wall:"bwall"}[k];renderBath()}});
   host.querySelectorAll("[data-type]").forEach(b=>b.onclick=()=>{s.type=b.dataset.type==="الكل"?null:b.dataset.type;s.size=null;s.th=null;renderTiles(host,z)});
   host.querySelectorAll("[data-size]").forEach(b=>b.onclick=()=>{s.size=b.dataset.size==="الكل"?null:b.dataset.size;renderTiles(host,z)});
   host.querySelectorAll("[data-th]").forEach(b=>b.onclick=()=>{s.th=b.dataset.th==="الكل"?null:b.dataset.th;renderTiles(host,z)});
   host.querySelectorAll("[data-col]").forEach(b=>b.onclick=()=>{s.col=b.dataset.col==="1";renderTiles(host,z)});
-  host.querySelectorAll(".tgrid button").forEach(b=>b.onclick=()=>{const i=+b.dataset.i,t=i<0?null:shown[i];if(t&&COL&&cvOpen(t,{z,list:shown.filter(q=>famOf(q))}))return;s.boxes=null;applyTile(z,t)});
+  host.querySelectorAll(".tgrid button").forEach(b=>b.onclick=ev=>{const i=+b.dataset.i,t=i<0?null:shown[i];if(t&&ev.target.closest("[data-det]")&&cvOpen(t,{z,list:shown.filter(q=>famOf(q))}))return;s.boxes=null;applyTile(z,t)});
   const sp=host.querySelector("#tspec");
   if(!cur){sp.innerHTML=`<p>اختر المقاس والسماكة ثم التصميم، ويتركب على ${TZ[z].label} مباشرة.</p>`;return}
   const had=inCart(cur.code);
@@ -2064,6 +2065,7 @@ function scoreTile(t,o,soft){let s=0,why=[];const tw=Math.min(+t.w,+t.h),th=Math
   if(o.slip){if(f.includes("drp"))s+=3;else if(!soft)return -1}
   const nm=N(t.name);o.sty.forEach(k=>{if(STY[k].some(w=>nm.includes(N(w)))){s+=3;why.push({marble:"رخامي",wood:"خشبي",stone:"حجري",cement:"إسمنتي"}[k])}else s-=2});
   const k=TC[t.code]||new Set();o.col.forEach(c=>{if(k.has(c)||COL[c].some(w=>nm.includes(N(w)))){s+=2.5}else s-=1.5});
+  {const fm=famOf(t);if(fm){o.col.forEach(c=>{if(TMAP[c]&&TMAP[c]===fm.tn)s+=2});o.sty.forEach(k=>{if(KMAP[k]===fm.k||(k==="stone"&&fm.k==="Travertine"))s+=2.5})}}
   return s+Math.random()*.01}
 function scoreCat(p,o){let s=0;const nm=N(p.name+" "+(p.color||"")+" "+JSON.stringify(p.spec||[]));
   o.col.forEach(c=>{if(COL[c].some(w=>nm.includes(N(w))))s+=3;else s-=1});
@@ -2087,7 +2089,7 @@ function itemFor(x){if(x.k==="tile"){const t=x.o;return{code:t.code,name:t.name,
   if(x.k==="bathing"){const m=x.o,v=m.variants[0];return{code:v.code,name:v.name,color:"أبيض",thumb:m.img,photo:m.photo,sheet:"b"+m.id,dim:m.dim||null,zone:"كتالوج",qty:0,unit:"",spec:[["المقاس",v.label]].concat(m.spec)}}
   return catItem(x.o,0,"كتالوج")}
 function exportList(L){const list=L.map(itemFor);const dk=[...new Set(list.filter(i=>i.tile).map(i=>dsKey(i.tile)))];
-  openExport({noItems:false,dsKeys:dk,run:async(mode,lang)=>{if(mode==="profile"||mode==="pq")return exportPdf(mode,lang);if(mode==="ds")return exportPdf("ds",lang,dk);
+  openExport({noItems:false,dsKeys:dk,hasCol:list.some(i=>i.tile&&famOf(i.tile)),run:async(mode,lang)=>{if(mode==="profile"||mode==="pq")return exportPdf(mode,lang);if(mode==="ds")return exportPdf("ds",lang,dk);
     const saved=cart.splice(0,cart.length);cart.push(...list.map(i=>({...i})));window._catMode=true;
     try{await Promise.all(cart.filter(i=>i.tile).map(async i=>{const r=await pageImg(i.tile);i.photo=r.photo||i.photo;i._sheet=r.sheet;i._ds=await officialDS(i.tile)}));window._guide=null;pages=buildPages();await exportPdf(mode,lang)}
     finally{cart.splice(0,cart.length,...saved);window._catMode=false;try{renderCart()}catch(e){}}}});track("المساعد: تصدير "+L.length)}
@@ -2119,10 +2121,30 @@ const ADV=[
 function advise(o){const q=o.q;const m=ADV.find(x=>x.kw.some(w=>q.includes(N(w))));if(!m)return null;
   const oo={...o,...Object.fromEntries(Object.entries(m.f).filter(([k])=>o[k]==null||o[k]===false||(Array.isArray(o[k])&&!o[k].length)))};
   let L=TILES.map(t=>[scoreTile(t,oo,false),t]).filter(a=>a[0]>=0).sort((a,b)=>b[0]-a[0]);if(!L.length)L=TILES.map(t=>[scoreTile(t,oo,true),t]).filter(a=>a[0]>=0).sort((a,b)=>b[0]-a[0]);
-  return{text:m.t+(L.length?"\n\nهذي خيارات مناسبة من منتجاتنا:":""),items:L.slice(0,8).map(a=>tileX(a[1])),more:L.length>8?L.slice(0,40).map(a=>tileX(a[1])):null}}
+  const D=fam1(L.map(a=>a[1]));return{text:m.t+(D.length?"\n\nهذي خيارات مناسبة من منتجاتنا:":""),items:D.slice(0,8).map(tileX),more:D.length>8?D.slice(0,40).map(tileX):null}}
+/* collections: answers about a named design, similar designs, designs in several sizes */
+const TMAP={white:"White",light:"White",beige:"Beige",grey:"Grey",dark:"Dark",black:"Dark",brown:"Brown"},KMAP={marble:"Marble",wood:"Wood",stone:"Stone",cement:"Cement"};
+const fam1=L=>colData()?grpFam(L,null):L;
+const famTiles=f=>TILES.filter(t=>t.src!=="fac"&&f.it.some(r=>r[0]===t.code)).sort((a,b)=>area(b)-area(a));
+const famX=f=>{const t=famTiles(f)[0];return t?tileX(t):null};
+const famSz=f=>[...new Set(f.it.map(r=>`${+r[1]}×${+r[2]}`))];
+function famByName(q){const CD=colData();if(!CD)return null;let best=null;CD.f.forEach(f=>{const n=N(f.n);if(n.length>=4&&q.includes(n)&&(!best||n.length>N(best.n).length))best=f});return best}
+function colAnswer(o){const CD=colData();if(!CD||o.ds||o.code)return null;const q=o.q,f=famByName(q);
+  if(f&&has(q,"شبيه","مشابه","يشبه","قريب من","زي","مثل","بديل","similar","like","alternative")){
+    let F=CD.f.filter(g=>g!==f&&g.k===f.k&&(!f.tn||g.tn===f.tn));if(!F.length)F=CD.f.filter(g=>g!==f&&g.k===f.k);const L=F.map(famX).filter(Boolean);
+    return{text:`تصاميم قريبة من ${f.n} (${LKA[f.k]||f.k}${f.tn?" · "+(TNA[f.tn]||f.tn):""}):`,items:L.slice(0,10),more:L.length>10?L:null}}
+  if(f){const T=famTiles(f),sz=famSz(f);
+    return{text:`✦ ${f.n} · ${f.l==="Porcelain"?"بورسلان":"سيراميك"} ${LKA[f.k]||f.k}${f.tn?" · "+(TNA[f.tn]||f.tn):""}\nمتوفر بـ ${sz.length>1?sz.length+" مقاسات":"مقاس واحد"}: ${sz.join(" · ")}${o.ex&&f.ds?"\n\n"+f.ds:""}${T.length?"\n\nاختر المقاس وشوفه على البيت، أو افتح التصميم بكل صوره ومقاساته:":"\n\nهذا التصميم من الكتالوج الجديد وما انضاف للبيت بعد."}`,items:T.map(t=>({...tileX(t),role:`${tSize(t)} سم`})),fam:T[0]||null}}
+  if(has(q,"اكثر من مقاس","باكثر من مقاس","كذا مقاس","عده مقاسات","مقاسات مختلفه","نفس التصميم","نفس الطبعه","مجموعه","مجموعات","كولكشن","كوليكشن","collection")){
+    const tn=o.col.map(c=>TMAP[c]).filter(Boolean),kk=o.sty.map(k=>KMAP[k]).filter(Boolean),trv=has(q,"ترافرتين","travert"),trz=has(q,"تيرازو","terrazzo");
+    const F=CD.f.filter(g=>famSz(g).length>1&&(!o.src||(o.src==="por")===(g.l==="Porcelain"))&&(!tn.length||tn.includes(g.tn))&&((!kk.length&&!trv&&!trz)||kk.includes(g.k)||(trv&&g.k==="Travertine")||(trz&&g.k==="Terrazzo")));
+    const L=F.map(famX).filter(Boolean);if(!L.length)return{text:"ما لقيت تصاميم بأكثر من مقاس بهذا الوصف. جرّب لون أو شكل ثاني."};
+    return{text:`لقيت ${L.length} تصميم متوفر بأكثر من مقاس${o.src?(o.src==="por"?" (بورسلان)":" (سيراميك)"):""}. اضغط «تفاصيل» تشوف كل المقاسات جنب بعض، أو أضفها وصدّر «كتالوج المجموعات»:`,items:L.slice(0,12),more:L.length>12?L:null}}
+  return null}
 /* answer */
 async function answer(q0){const o=parse(q0);await tileColours();
   if(o.code&&!o.ds){const t=TILES.find(x=>x.code===o.code),p=CAT.find(x=>String(x.code)===o.code);const x=t?tileX(t):p?catX(p):null;return x?{text:"هذا المنتج اللي طلبته:",items:[x]}:{text:"ما لقيت منتج بهذا الكود. تأكد من الرقم أو اكتب اسم المنتج."}}
+  {const cr=colAnswer(o);if(cr)return cr}
   if(o.ex&&!has(o.q,"داتا شيت","داتاشيت","datasheet","data sheet","ورقه المواصفات","ورقه مواصفات","spec sheet","pdf")){
     let p=o.code?CAT.find(x=>String(x.code)===o.code):null,t=o.code?TILES.find(x=>x.code===o.code):null;
     if(!p&&!t&&!o.src&&!o.w){const words=N(o.q).split(" ").filter(w=>w.length>2);const c=CAT.map(x=>[words.filter(w=>N(x.name).includes(w)).length,x]).sort((a,b)=>b[0]-a[0])[0];const tt=TILES.map(x=>[words.filter(w=>N(x.name).includes(w)).length,x]).sort((a,b)=>b[0]-a[0])[0];if(tt&&tt[0]>0&&(!c||tt[0]>=c[0]))t=tt[1];else if(c&&c[0]>0&&!o.isTile)p=c[1]}
@@ -2170,7 +2192,7 @@ async function answer(q0){const o=parse(q0);await tileColours();
     if(!L.length){L=TILES.map(t=>[scoreTile(t,{...o,t:o.t},true),t]).filter(a=>a[0]>=0).sort((a,b)=>b[0]-a[0]);soft=true}
     if(!L.length){const sz=[...new Set(TILES.map(t=>`${Math.min(+t.w,+t.h)}×${Math.max(+t.w,+t.h)}`))];return{text:`ما عندنا بلاط بهذه المواصفات. المقاسات المتوفرة: ${sz.slice(0,24).join("، ")}.`}}
     const why=[o.src&&(o.src==="por"?"بورسلان":"سيراميك"),o.w&&`${o.w}×${o.h}`,o.t&&`${o.t} سم`,o.fin&&{matt:"مطفي",pol:"لامع",lap:"لاباتو"}[o.fin],o.zone&&{floor:"أرضيات",wall:"جدران",facade:"واجهات",court:"أحواش",roof:"أسطح",pool:"مسابح"}[o.zone],o.slip&&"ضد الانزلاق"].filter(Boolean);
-    return{text:`${soft?"ما لقيت تطابق كامل، هذي أقرب الخيارات":"لقيت "+L.length+" خيار"}${why.length?" ("+why.join(" · ")+")":""}. اختر اللي يعجبك وشوفه على البيت:`,items:L.slice(0,10).map(a=>tileX(a[1])),more:L.length>10?L.slice(0,40).map(a=>tileX(a[1])):null}}
+    const D=fam1(L.map(a=>a[1]));return{text:`${soft?"ما لقيت تطابق كامل، هذي أقرب الخيارات":"لقيت "+D.length+" تصميم"}${why.length?" ("+why.join(" · ")+")":""}. اختر اللي يعجبك وشوفه على البيت، أو اضغط «تفاصيل» تشوف كل مقاساته:`,items:D.slice(0,10).map(tileX),more:D.length>10?D.slice(0,40).map(tileX):null}}
   {const words=N(o.q).split(" ").filter(w=>w.length>2&&!["عندكم","موجود","موجوده","ابي","ابغى","اريد","ممكن","وش","شو","ايش","المقاسات","مقاسات"].includes(w));
     if(words.length){const L=CAT.map(p=>[words.filter(w=>N(p.name+" "+(p.color||"")).includes(w)).length,catX(p)]).concat(TILES.map(t=>[words.filter(w=>N(t.name).includes(w)).length,tileX(t)])).filter(a=>a[0]>0).sort((a,b)=>b[0]-a[0]);
       if(L.length)return{text:"هذي المنتجات القريبة من طلبك:",items:L.slice(0,10).map(a=>a[1])}}}
@@ -2192,38 +2214,42 @@ document.body.appendChild(ad);
 .ac .r{display:flex;gap:4px;padding:6px;margin-top:auto}.ac .r button{flex:1;font-size:11px;padding:6px 4px;border-radius:6px;border:1px solid var(--accent);background:#fff;color:var(--accent);cursor:pointer}.ac .r button.on{background:var(--accent);color:#fff}
 .aa{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.aa button{font-size:13px;padding:8px 12px;border-radius:999px;border:0;background:var(--accent);color:#fff;cursor:pointer}.aa button.g{background:#fff;color:var(--accent);border:1px solid var(--accent)}.aa{margin-bottom:8px}.aalt{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}.aalt small{width:100%;opacity:.8}.aalt button{font-size:12.5px;padding:7px 11px;border-radius:999px;border:1px solid var(--accent);background:transparent;color:inherit;cursor:pointer}
 #aSug{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}#aSug button{flex:none;font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
-#aForm{display:flex;gap:6px}#lightbox{z-index:90!important}.adsl{display:flex;flex-direction:column;gap:6px;margin-top:8px}.adr{display:flex;align-items:center;gap:8px;background:#fff;color:#1d2329;border:1px solid var(--line);border-radius:10px;padding:6px}.adr img{width:44px;height:44px;object-fit:contain;flex:none}.adr div{flex:1;min-width:0}.adr b{display:block;font-size:12.5px}.adr small{font-size:11px;color:#5b6470}.adr button{flex:none;font-size:12px;padding:7px 10px;border-radius:8px;border:1px solid var(--accent);background:#fff;color:var(--accent);cursor:pointer}#aIn{flex:1;font-size:16px;padding:10px 12px}`;document.head.appendChild(css)}
+#aForm{display:flex;gap:6px}.ac.acf img{aspect-ratio:4/5;object-fit:cover;background:#e8ecee}.acn{font:600 13px var(--body);padding:5px 6px 0;display:block;text-align:right}.ac .gmn{padding:0 6px}.ac .gmn b{white-space:nowrap}.ac .gmn i{border-color:#5b6470}.ac .r{flex-wrap:wrap}#lightbox{z-index:90!important}.adsl{display:flex;flex-direction:column;gap:6px;margin-top:8px}.adr{display:flex;align-items:center;gap:8px;background:#fff;color:#1d2329;border:1px solid var(--line);border-radius:10px;padding:6px}.adr img{width:44px;height:44px;object-fit:contain;flex:none}.adr div{flex:1;min-width:0}.adr b{display:block;font-size:12.5px}.adr small{font-size:11px;color:#5b6470}.adr button{flex:none;font-size:12px;padding:7px 10px;border-radius:8px;border:1px solid var(--accent);background:#fff;color:var(--accent);cursor:pointer}#aIn{flex:1;font-size:16px;padding:10px 12px}`;document.head.appendChild(css)}
 const log=ad.querySelector("#aLog"),inp=ad.querySelector("#aIn");
-const SUG=["وش الفرق بين البورسلان والسيراميك؟","مواصفات بورسلان 60×120","داتا شيت بورسلان 60×120","بلاط بورسلان 60×120 مطفي بيج للأرضيات","دورة مياه بأدوات سوداء مطفي وبلاط رخامي فاتح","بلاط خشبي للأرضيات","مغسلة بدولاب 80 سم","بلاط ضد الانزلاق للأحواش","بلاط مسابح","سخان 50 لتر","خلاط ذهبي"];
+const SUG=["تصاميم رخامية بأكثر من مقاس","مقاسات Calacatta Gold","تصميم شبيه بـ Statuario","مجموعات خشبية بيج","وش الفرق بين البورسلان والسيراميك؟","مواصفات بورسلان 60×120","داتا شيت بورسلان 60×120","بلاط بورسلان 60×120 مطفي بيج للأرضيات","دورة مياه بأدوات سوداء مطفي وبلاط رخامي فاتح","بلاط خشبي للأرضيات","مغسلة بدولاب 80 سم","بلاط ضد الانزلاق للأحواش","بلاط مسابح","سخان 50 لتر","خلاط ذهبي"];
 ad.querySelector("#aSug").innerHTML=SUG.map(s=>`<button type="button">${s}</button>`).join("");ad.querySelectorAll("#aSug button").forEach(b=>b.onclick=()=>send(b.textContent));
 function msg(cls,html){const d=document.createElement("div");d.className="am "+cls;d.innerHTML=html;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
-function cards(items,picked){return `<div class="ar">${items.map((x,i)=>`<div class="ac"><img alt="" src="${x.img||""}"><b dir="auto">${esc(x.name)}</b>${x.role?`<em>${esc(x.role)}</em>`:""}<small dir="auto">${esc(x.sub||"")}</small><small dir="ltr">${esc(x.code)}</small><div class="r"><button type="button" data-a="see" data-i="${i}">شوفه</button><button type="button" data-a="pick" data-i="${i}" class="${picked.has(x.code)?"on":""}">${picked.has(x.code)?"✓ مختار":"+ للكتالوج"}</button></div></div>`).join("")}</div>`}
+function cards(items,picked){return `<div class="ar">${items.map((x,i)=>{const fm=x.k==="tile"&&famOf(x.o);return `<div class="ac${fm?" acf":""}"><img alt="" src="${(fm&&famPics(x.o)[0])||x.img||""}">${fm?`<span class="acn" dir="ltr">${esc(fm.n)}</span><small>${fm.l==="Porcelain"?"بورسلان":"سيراميك"} · ${LKA[fm.k]||fm.k}${fm.tn?" · "+(TNA[fm.tn]||fm.tn):""}</small>${miniSizes(x.o,null,true)}`:`<b dir="auto">${esc(x.name)}</b>`}${x.role?`<em>${esc(x.role)}</em>`:""}<small dir="auto">${esc(x.sub||"")}</small><small dir="ltr">${esc(x.code)}</small><div class="r"><button type="button" data-a="see" data-i="${i}">شوفه</button>${fm?`<button type="button" data-a="det" data-i="${i}">تفاصيل</button>`:""}<button type="button" data-a="pick" data-i="${i}" data-code="${x.code}" class="${picked.has(x.code)?"on":""}">${picked.has(x.code)?"✓ مختار":"+ للكتالوج"}</button></div></div>`}).join("")}</div>`}
+function syncPicks(){ad.querySelectorAll('.ac button[data-a=pick]').forEach(b=>{const on=chosen.has(b.dataset.code);b.classList.toggle("on",on);b.textContent=on?"✓ مختار":"+ للكتالوج"});bar()}
+function openDet(t,list){cvOpen(t,{list,onApply:async t2=>{ad.hidden=true;await apply(tileX(t2),null);aiBack(true)},pick:{has:k=>chosen.has(k),toggle:k=>{const t3=TILES.find(y=>y.code===k);if(!t3)return;if(chosen.has(k))chosen.delete(k);else chosen.set(k,tileX(t3));syncPicks()}}})}
 const chosen=new Map();
 function bind(d,items){d.querySelectorAll(".ac button").forEach(b=>b.onclick=async()=>{const x=items[+b.dataset.i];
+  if(b.dataset.a==="det"){openDet(x.o,items.filter(y=>y.k==="tile"&&famOf(y.o)).map(y=>y.o));return}
   if(b.dataset.a==="see"){ad.hidden=true;await apply(x,x.bath||null);track("المساعد: عرض "+x.code)}
   else{if(chosen.has(x.code))chosen.delete(x.code);else chosen.set(x.code,x);b.classList.toggle("on",chosen.has(x.code));b.textContent=chosen.has(x.code)?"✓ مختار":"+ للكتالوج";bar()}})}
 function bar(){let f=ad.querySelector("#aBar");if(!f){f=document.createElement("div");f.id="aBar";f.className="aa";ad.querySelector("#aForm").before(f)}
   f.innerHTML=chosen.size?`<button type="button" id="aExp">📄 صدّر كتالوج (${chosen.size})</button><button type="button" class="g" id="aClr">مسح الاختيار</button>`:"";
   if(chosen.size){f.querySelector("#aExp").onclick=()=>exportList([...chosen.values()]);f.querySelector("#aClr").onclick=()=>{chosen.clear();ad.querySelectorAll('.ac button[data-a=pick]').forEach(b=>{b.classList.remove("on");b.textContent="+ للكتالوج"});bar()}}}
 async function send(q){q=(q||"").trim();if(!q)return;inp.value="";msg("u",esc(q));const wait=msg("b","…");track("المساعد: "+q.slice(0,80));
-  let r;try{if(!TILES.length)await new Promise(ok=>setTimeout(ok,800));r=await answer(q)}catch(e){r={text:"صار خطأ بسيط، حاول مرة ثانية."}}
+  let r;try{if(!TILES.length)await new Promise(ok=>setTimeout(ok,800));r=await answer(q)}catch(e){console.error("AIERR",e&&e.stack);r={text:"صار خطأ بسيط، حاول مرة ثانية."}}
   wait.innerHTML=esc(r.text);if(r.ds){const box=document.createElement("div");box.className="adsl";box.innerHTML=r.ds.map((d,i)=>`<div class="adr"><img alt="" src="${d.img||""}"><div><b dir="auto">${esc(d.label)}</b><small>${d.pages.length} صفحة</small></div><button type="button" data-v="${i}">👁 عرض</button><button type="button" data-d="${i}">⬇️ PDF</button></div>`).join("");wait.appendChild(box);
     box.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{const d=r.ds[+b.dataset.v];zoomList(d.pages,d.label)});
     box.querySelectorAll("[data-d]").forEach(b=>b.onclick=async()=>{const d=r.ds[+b.dataset.d];b.disabled=true;b.textContent="…";try{if(d.kind==="tds")await exportPdf("ds","ar",[d.key]);else exportList([catX(d.p)])}finally{b.disabled=false;b.textContent="⬇️ PDF"}});track("المساعد: داتا شيت "+r.ds.length)}
   if(r.items&&r.items.length){const box=document.createElement("div");box.innerHTML=cards(r.items,chosen);wait.appendChild(box);bind(box,r.items);
     const act=document.createElement("div");act.className="aa";
-    act.innerHTML=(r.theme?`<button type="button" data-x="all">👁 جرّب التصميم على دورة المياه</button>`:"")+`<button type="button" class="g" data-x="addall">+ أضف الكل للكتالوج</button>`+(r.more?`<button type="button" class="g" data-x="more">عرض المزيد</button>`:"");
+    act.innerHTML=(r.fam?`<button type="button" data-x="fam">✦ افتح التصميم بكل صوره ومقاساته</button>`:"")+(r.theme?`<button type="button" data-x="all">👁 جرّب التصميم على دورة المياه</button>`:"")+`<button type="button" class="g" data-x="addall">+ أضف الكل للكتالوج</button>`+(r.more?`<button type="button" class="g" data-x="more">عرض المزيد</button>`:"");
     if(r.theme){wait.insertBefore(act,box);const alt=document.createElement("div");alt.className="aalt";alt.innerHTML=`<small>جرّب تصميم ثاني:</small>`+THEMES.filter(t=>t!==q).map(t=>`<button type="button">${esc(t)}</button>`).join("");wait.appendChild(alt);alt.querySelectorAll("button").forEach(b=>b.onclick=()=>send(b.textContent))}
     else wait.appendChild(act);
     act.querySelector('[data-x=addall]').onclick=()=>{r.items.forEach(x=>chosen.set(x.code,x));box.querySelectorAll('.ac button[data-a=pick]').forEach(b=>{b.classList.add("on");b.textContent="✓ مختار"});bar()};
     const all=act.querySelector('[data-x=all]');if(all)all.onclick=async()=>{ad.hidden=true;try{select("bath")}catch(e){}for(const x of r.items){try{await apply(x,x.bath||null)}catch(e){}}try{select("bath")}catch(e){}aiBack(true);track("المساعد: تطبيق تصميم دورة مياه")};
+    const fb=act.querySelector('[data-x=fam]');if(fb)fb.onclick=()=>openDet(r.fam,[]);
     const mo=act.querySelector('[data-x=more]');if(mo)mo.onclick=()=>{box.innerHTML=cards(r.more,chosen);bind(box,r.more);mo.remove()}}
   log.scrollTop=log.scrollHeight}
 ad.querySelector("#aForm").onsubmit=e=>{e.preventDefault();send(inp.value)};
 ad.querySelector("#aClose").onclick=()=>ad.hidden=true;ad.onclick=e=>{if(e.target===ad)ad.hidden=true};
 const THEMES=["دورة مياه بيضاء كلاسيك","دورة مياه رمادي مودرن","دورة مياه بيج دافئ","دورة مياه أسود مطفي وبلاط رخامي","دورة مياه بلاط خشبي"];
 function aiBack(on){let b=document.getElementById("aiBack");if(!b){b=document.createElement("button");b.id="aiBack";b.type="button";b.className="homebtn stchip";b.textContent="💬 رجوع للمساعد · جرّب تصميم ثاني";b.style.cssText="right:12px;left:auto;top:auto;bottom:52px;background:var(--accent);color:#fff";b.onclick=()=>{window.openAssistant();setTimeout(()=>{log.scrollTop=log.scrollHeight},50)};document.querySelector(".stagewrap").appendChild(b)}b.hidden=!on}
-window.openAssistant=()=>{aiBack(false);ad.hidden=false;if(!log.children.length)msg("b","هلا فيك 👋 أنا مساعد الخزف السعودي.\nاكتب لي وش تحتاج بالمواصفات (النوع، المقاس، السماكة، اللون، مطفي أو لامع، مكان الاستخدام)، أو اطلب فكرة تصميم دورة مياه بلون معيّن، وأنا أطلع لك الخيارات المناسبة.");tileColours();setTimeout(()=>inp.focus(),60)};
+window.openAssistant=()=>{aiBack(false);ad.hidden=false;if(!log.children.length)msg("b","هلا فيك 👋 أنا مساعد الخزف السعودي.\nاكتب لي وش تحتاج بالمواصفات (النوع، المقاس، السماكة، اللون، مطفي أو لامع، مكان الاستخدام)، أو اطلب فكرة تصميم دورة مياه بلون معيّن، وأنا أطلع لك الخيارات المناسبة.\n\n✦ جديد: اكتب اسم أي تصميم (مثل Statuario) أشوف لك كل مقاساته، أو اطلب «تصاميم بأكثر من مقاس» أو «تصميم شبيه بـ…»، وتقدر تصدّر اختياراتك «كتالوج المجموعات».");tileColours();setTimeout(()=>inp.focus(),60)};
 {const b=document.createElement("button");b.className="homebtn stchip";b.type="button";b.id="aiBtn";b.textContent="💬 المساعد الذكي";b.style.cssText="right:auto;left:12px;top:172px;background:var(--accent);color:#fff";b.onclick=window.openAssistant;document.querySelector(".stagewrap").appendChild(b)}
 }
 
