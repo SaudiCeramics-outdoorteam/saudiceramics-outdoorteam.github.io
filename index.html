@@ -1169,6 +1169,76 @@ function alsoSizes(t){const L=sibs(t);if(L.length<2)return"";const mx=Math.max(.
 .also figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:3px}.also i{display:block;overflow:hidden;outline:1px solid rgba(0,0,0,.2)}.also i img{width:100%;height:100%;object-fit:cover;display:block}
 .also figcaption{font-size:9px;text-align:center;line-height:1.3;color:#555}.also figure.on i{outline:2px solid #1f4e8c}.also figure.on figcaption{color:#1f4e8c;font-weight:600}`;document.head.appendChild(css)}
 
+/* ---------- gallery-style cards + collection catalogue pages ---------- */
+const LKA={Wood:"خشبي",Travertine:"ترافرتين",Marble:"رخامي",Cement:"إسمنتي",Terrazzo:"تيرازو",Stone:"حجري"},TNA={White:"أبيض وفاتح",Beige:"بيج وكريمي",Grey:"رمادي",Dark:"غامق",Brown:"بني"},TYA={Wall:"جدار",Floor:"أرضية",Decor:"ديكور","Wall Decor":"ديكور جدار"};
+const NC=p=>p?"data/nc/"+p:null;
+function famPics(t){const f=famOf(t);if(!f)return[t.thumb,null,t.thumb];
+  if(f.l==="Porcelain"){const m=f.im[t.code]||{},a=Object.values(f.im).find(x=>x.t)||{};return[NC(m.t||f.t||a.t),NC(m.f||m.d||a.f),NC(m.r||a.r)]}
+  return[NC(f.t),NC((f.sw||[])[0]||f.d),NC(f.r)]}
+function famSizesOf(t,z){const m=new Map();sibs(t,z).forEach(x=>{const k=tSize(x);if(!m.has(k))m.set(k,x)});return[...m.values()]}
+function miniSizes(t,z,hl){const A=famSizesOf(t,z),mx=Math.max(...A.map(x=>Math.max(+x.w,+x.h)),1);
+  return `<span class="gmn">${A.map(x=>{const w=Math.min(+x.w,+x.h),h=Math.max(+x.w,+x.h);return `<i class="${hl&&tSize(x)===tSize(t)?"on":""}" style="width:${Math.max(4,w/mx*24)}px;height:${Math.max(4,h/mx*24)}px"></i>`}).join("")}<b>${A.length>1?A.length+" مقاسات":`<bdi dir="ltr">${tSize(t)}</bdi> سم`}</b></span>`}
+function famCard(t,z,hl,extra){const f=famOf(t),[a,b]=famPics(t);
+  return `<span class="gph"><img loading="lazy" alt="" src="${a}">${b?`<img loading="lazy" alt="" class="g2" src="${b}">`:""}<span class="gtag">${f?(f.l==="Porcelain"?"بورسلان":"سيراميك"):esc(t.cat||"")}</span>${extra||""}</span><span class="gnm" dir="ltr">${esc(f?f.n:t.name.replace(/^Ceramic (Wall|Floor) Tile /,""))}</span><small class="gsub">${f?`${LKA[f.k]||f.k}${f.tn?` · ${TNA[f.tn]||f.tn}`:""}`:esc(t.cat||"")}</small>${miniSizes(t,z,hl)}`}
+/* one card per design: keep the selected size, else the largest */
+function grpFam(L,cur){if(!COL)return L;const seen=new Map(),out=[];
+  L.forEach(t=>{const c=COL.c[t.code];if(!c){out.push(t);return}const k=c[0];
+    if(!seen.has(k)){seen.set(k,out.length);out.push(t)}else{const j=seen.get(k),o=out[j];if(t===cur||(o!==cur&&area(t)>area(o)))out[j]=t}});return out}
+/* collection catalogue: an index page, then one page per design with every size side by side */
+function colPages(){const fams=[],by=new Map();
+  cart.forEach(it=>{const t=it.tile,f=t&&famOf(t);if(!f)return;if(!by.has(f)){by.set(f,new Set());fams.push(f)}by.get(f).add(t.code)});
+  if(!fams.length)return[];
+  const P=f=>{const r=f.l==="Porcelain"?Object.values(f.im)[0]||{}:f;return r};
+  const face=(f,code,i)=>NC(f.l==="Porcelain"?((f.im[code]||{}).f||(f.im[code]||{}).d||P(f).f):((f.sw||[])[i]||(f.sw||[])[0]||f.d));
+  const room=(f,codes)=>{if(f.l==="Porcelain"){const c=[...codes].find(c=>f.im[c]&&f.im[c].r);return NC(c?f.im[c].r:P(f).r)}return NC(f.r)};
+  const out=[];const per=12;
+  for(let s=0;s<fams.length&&fams.length>1;s+=per){const part=fams.slice(s,s+per);
+    out.push(`<div class="prodp" style="padding:0!important;gap:0;display:block;height:100%"><div class="colx"><div class="cxh"><span class="eyebrow">كتالوج المجموعات · Collections ${new Date().getFullYear()}</span><h2>${fams.length} تصميم بكل مقاساتها</h2>${fams.length>per?`<small>${s/per+1} / ${Math.ceil(fams.length/per)}</small>`:""}</div>
+    <div class="cxg">${part.map((f,k)=>{const n=new Set(f.it.map(r=>`${+r[1]}×${+r[2]}`)).size;return `<div class="cxc"><div class="cxp" style="background-image:url('${room(f,by.get(f))}')"><b>${s+k+1}</b></div><div class="cxn" dir="ltr">${esc(f.n)}</div><small>${f.l==="Porcelain"?"بورسلان":"سيراميك"} · ${LKA[f.k]||f.k} · ${n>1?n+" مقاسات":"مقاس واحد"}</small></div>`}).join("")}</div></div></div>`)}
+  fams.forEach((f,fi)=>{const codes=by.get(f),L=f.it;const mx=Math.max(...L.map(r=>Math.max(+r[1],+r[2])),1),K=130/mx;
+    const tile=r=>TILES.find(x=>x.code===r[0]);
+    const boxes=[];const seenSz=new Set();L.forEach((r,i)=>{const key=`${+r[1]}×${+r[2]}|${r[3]}`;if(seenSz.has(key))return;seenSz.add(key);const w=Math.min(+r[1],+r[2]),h=Math.max(+r[1],+r[2]),src=face(f,r[0],i)||(tile(r)||{}).thumb;
+      boxes.push(`<div class="cpb${codes.has(r[0])?" on":""}"><i style="width:${Math.max(10,w*K)}px;height:${Math.max(10,h*K)}px;background-image:url('${src}')"></i><span><bdi dir="ltr">${+r[1]}×${+r[2]}</bdi>${r[3]?` · ${TYA[r[3]]||esc(r[3])}`:""}</span></div>`)});
+    const rows=L.map(r=>{const t=tile(r);return `<tr class="${codes.has(r[0])?"on":""}"><td class="cd" dir="ltr">${r[0]}</td><td><bdi dir="ltr">${+r[1]}×${+r[2]}</bdi> سم</td><td>${t?`<bdi dir="ltr">${t.t}</bdi> سم`:"—"}</td><td dir="ltr">${esc(r[4]||"")}</td><td>${r[3]?TYA[r[3]]||esc(r[3]):"أرضيات وجدران"}</td></tr>`}).join("");
+    const pics=f.l==="Porcelain"?[P(f).d,P(f).f]:[f.d,(f.sw||[])[0]];
+    out.push(`<div class="prodp" style="padding:0!important;gap:0;display:block;height:100%"><div class="colp"><div class="cph" style="background-image:url('${room(f,codes)}')"><span class="cpn">${String(fi+1).padStart(2,"0")}</span><div class="cpst">${pics.filter(Boolean).map(p=>`<i style="background-image:url('${NC(p)}')"></i>`).join("")}</div></div>
+     <div class="cpbody"><div class="cphd"><span class="eyebrow">${f.l==="Porcelain"?"بورسلان · Porcelain":"سيراميك · Ceramic"} · ${LKA[f.k]||f.k}${f.tn?` · ${TNA[f.tn]||f.tn}`:""}</span><h2 dir="ltr">${esc(f.n)}</h2>${f.ds?`<p dir="ltr">${esc(f.ds)}</p>`:""}</div>
+     <div class="cpsz"><span class="cpl">${seenSz.size>1?`نفس التصميم بـ ${seenSz.size} مقاسات · مرسومة بنفس النسبة`:"المقاس"}</span><div class="cpbs">${boxes.join("")}</div></div>
+     <table class="cpt"><tr><th>الكود</th><th>المقاس</th><th>السماكة</th><th>السطح</th><th>الاستخدام</th></tr>${rows}</table></div></div></div>`)});
+  return out}
+{const css=document.createElement("style");css.textContent=`.tgrid.gv{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr))!important;gap:14px 10px;max-height:none}
+.tgrid.gv>button{display:block!important;text-align:start;background:none!important;border:0;padding:0;border-radius:0;aspect-ratio:auto!important;overflow:visible;color:inherit;font:inherit}
+.tgrid.gv>button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.gph{position:relative;display:block;aspect-ratio:4/5;border-radius:6px;overflow:hidden;background:var(--line)}
+.tgrid.gv .gph img{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;object-fit:cover;background:none;transition:opacity .4s,transform .7s}
+.gph img.g2{opacity:0}.tgrid.gv>button:hover .gph img.g2,.tgrid.gv>button:focus-visible .gph img.g2{opacity:1}.tgrid.gv>button:hover .gph img:first-child{transform:scale(1.04)}
+.gtag{position:absolute;right:6px;top:6px;background:rgba(251,250,247,.92);color:#1d2329;font-size:10.5px;line-height:1.5;padding:1px 7px;border-radius:999px}
+.tgrid.gv .gnm{display:block;margin-top:6px;font:500 14px/1.25 var(--body);color:var(--fg);text-align:right;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr}
+.gsub{display:block;color:var(--muted);font-size:11.5px;line-height:1.4}
+.gmn{display:flex;align-items:flex-end;gap:3px;margin-top:4px;min-height:24px}.gmn i{display:block;border:1px solid var(--muted);opacity:.75;border-radius:1px}
+.gmn i.on{border-color:var(--accent);background:var(--accent);opacity:1}.gmn b{font-weight:400;font-size:11.5px;color:var(--muted);margin-inline-start:5px}
+.tgrid.gv>button[aria-pressed=true] .gph{outline:3px solid var(--accent);outline-offset:2px}.tgrid.gv>button[aria-pressed=true] .gnm{color:var(--accent)}
+.tgrid.gv>button.raw .gph{display:flex;align-items:center;justify-content:center;font:500 13px var(--body);color:var(--muted);background:repeating-linear-gradient(0deg,var(--line) 0 1px,transparent 1px 8px),var(--accent-soft)}
+#pkGrid.gv{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important}#pkGrid.gv .gph img{aspect-ratio:auto!important;object-fit:cover!important;background:none!important}#pkGrid.gv>button[aria-pressed=true]{outline:none}#pkGrid.gv .ck{top:8px;left:8px;bottom:auto;right:auto;z-index:2}.tgrid.gv span.gph{padding:0;font:inherit;line-height:normal;direction:rtl;white-space:normal;color:inherit}.tgrid.gv span.gtag{font:10.5px/1.5 var(--body);padding:1px 7px;direction:rtl;color:#1d2329}.gpart,.gmn b{font-style:normal}.gpart{position:absolute;left:6px;bottom:6px;background:var(--accent);color:#fff;font-size:10.5px;padding:1px 7px;border-radius:999px}
+.colp,.colx{background:#fbfaf7;color:#1d2329;box-sizing:border-box}
+.colp{display:flex;flex-direction:column;height:100%}
+.cph{position:relative;flex:0 0 44%;background-size:cover;background-position:center}
+.cpn{position:absolute;top:18px;right:22px;font:600 13px var(--body);color:#fff;background:rgba(20,26,34,.55);padding:3px 10px;border-radius:999px;letter-spacing:.06em}
+.cpst{position:absolute;left:18px;bottom:-34px;display:flex;gap:8px}.cpst i{width:96px;height:96px;background-size:cover;background-position:center;border:4px solid #fbfaf7;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.cpbody{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;padding:22px 30px 18px;overflow:hidden}
+.cphd .eyebrow{color:#1f4e8c}.cphd h2{font:600 40px/1.05 var(--display);margin:4px 0 6px;text-align:right;letter-spacing:.01em}
+.cphd p{margin:0;font-size:12.5px;line-height:1.55;color:#4a525b;text-align:left;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cpl{font-size:12.5px;color:#5d6670}.cpbs{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px 20px;margin-top:8px;padding:14px 16px;background:#fff;border:1px solid rgba(29,35,41,.1);border-radius:8px}
+.cpb{display:flex;flex-direction:column;align-items:center;gap:6px}.cpb i{display:block;background-size:cover;background-position:center;box-shadow:0 1px 0 rgba(0,0,0,.2),0 6px 12px -6px rgba(0,0,0,.45);border:1px solid rgba(0,0,0,.12)}
+.cpb span{font-size:11.5px;white-space:nowrap;color:#4a525b}.cpb.on i{border:2px solid #1f4e8c}.cpb.on span{color:#1f4e8c;font-weight:600}
+.cpt{width:100%;border-collapse:collapse;font-size:12px}.cpt th{font-weight:500;color:#5d6670;text-align:right;border-bottom:1px solid rgba(29,35,41,.18);padding:5px 4px}
+.cpt td{padding:5px 4px;border-bottom:1px solid rgba(29,35,41,.08)}.cpt td.cd{font-variant-numeric:tabular-nums;letter-spacing:.02em;text-align:right}.cpt tr.on td{color:#1f4e8c;font-weight:600}
+.colx{display:flex;flex-direction:column;height:100%;padding:28px 30px 18px}.cxh h2{font:600 30px var(--display);margin:4px 0 0}.cxh .eyebrow{color:#1f4e8c}.cxh small{color:#5d6670}
+.cxg{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,minmax(0,1fr));gap:14px 16px;margin-top:16px}
+.cxc{display:flex;flex-direction:column;min-height:0}.cxp{flex:1;min-height:0;border-radius:6px;background-size:cover;background-position:center;position:relative}
+.cxp b{position:absolute;top:8px;right:8px;background:#fbfaf7;color:#1d2329;font:600 11px var(--body);padding:1px 8px;border-radius:999px}
+.cxn{font:500 15px var(--body);margin-top:5px;text-align:right}.cxc small{color:#5d6670;font-size:11px}`;document.head.appendChild(css)}
+
 let tileHost=null,tileZone=null;
 function refreshTilePanel(){if(tileHost&&tileZone)renderTiles(tileHost,tileZone)}
 function renderTiles(host,z){tileHost=host;tileZone=z;
@@ -1179,13 +1249,13 @@ function renderTiles(host,z){tileHost=host;tileZone=z;
   if(s.size&&!sizes.includes(s.size))s.size=null;
   const bySize=list.filter(t=>!s.size||sizeKey(t)===s.size),ths=[...new Set(bySize.map(t=>t.t))].sort((a,b)=>a-b);
   if(s.th&&!ths.includes(s.th))s.th=null;
-  const shown=bySize.filter(t=>(!s.th||t.t===s.th)&&(!s.col||nSz(t,z)>1)),cur=tileSel[z];
+  const cur=tileSel[z],shown=(COL&&!s.size?grpFam:L=>L)(bySize.filter(t=>(!s.th||t.t===s.th)&&(!s.col||nSz(t,z)>1)),cur);
   const grp=TZ[z].grp;
   host.innerHTML=`${grp?`<div class="tfilt"><span>ركّب البلاط على</span><div class="chips">${SURF[grp].map(([k,l])=>`<button type="button" data-surf="${k}" aria-pressed="${k===z}">${l}</button>`).join("")}</div></div>`:""}${types.length>1?`<div class="tfilt"><span>النوع</span><div class="chips">${["الكل",...types].map(v=>`<button type="button" data-type="${v}" aria-pressed="${(s.type||"الكل")===v}">${v}</button>`).join("")}</div></div>`:""}<div class="tfilt"><span>المقاس (سم)</span><div class="chips">${["الكل",...sizes].map(v=>`<button type="button" data-size="${v}" aria-pressed="${(s.size||"الكل")===v}">${v}</button>`).join("")}</div></div>
    <div class="tfilt"><span>السماكة</span><div class="chips">${["الكل",...ths].map(v=>`<button type="button" data-th="${v}" aria-pressed="${(s.th||"الكل")===v}">${v==="الكل"?v:v+" سم"}</button>`).join("")}</div></div>
    ${COL?`<div class="tfilt"><span>المجموعة</span><div class="chips"><button type="button" data-col="0" aria-pressed="${!s.col}">كل التصاميم</button><button type="button" data-col="1" aria-pressed="${!!s.col}">تصاميم بأكثر من مقاس</button></div></div>`:""}
    <p class="fine" style="margin:6px 0 0">${shown.length} تصميم</p>
-   <div class="prods tgrid"><button type="button" class="raw" data-i="-1" aria-pressed="${!cur}">${z==="facade"?"بلوك":"بدون"}</button>${shown.map((t,i)=>`<button type="button" data-i="${i}" aria-pressed="${cur===t}" title="${esc(t.name)} · ${t.code}"><i class="tt" role="img" aria-label="${esc(t.name)}" style="background-image:url(${t.thumb})"></i><span>${esc(t.name.replace(/^Ceramic (Wall|Floor) Tile /,""))}</span>${t.w?`<em class="tsz" dir="ltr">${tSize(t)}</em>`:""}${COL&&nSz(t,z)>1?`<em class="tmul">${nSz(t,z)} مقاسات</em>`:""}</button>`).join("")}</div>
+   ${COL?`<div class="prods tgrid gv"><button type="button" class="raw" data-i="-1" aria-pressed="${!cur}"><span class="gph">${z==="facade"?"بلوك":"بدون بلاط"}</span></button>${shown.map((t,i)=>`<button type="button" data-i="${i}" aria-pressed="${cur===t||(!s.size&&!!cur&&!!famOf(t)&&famOf(cur)===famOf(t))}" title="${esc(t.name)} · ${t.code}">${famCard(t,z,!!s.size)}</button>`).join("")}</div>`:`<div class="prods tgrid"><button type="button" class="raw" data-i="-1" aria-pressed="${!cur}">${z==="facade"?"بلوك":"بدون"}</button>${shown.map((t,i)=>`<button type="button" data-i="${i}" aria-pressed="${cur===t}" title="${esc(t.name)} · ${t.code}"><i class="tt" role="img" aria-label="${esc(t.name)}" style="background-image:url(${t.thumb})"></i><span>${esc(t.name.replace(/^Ceramic (Wall|Floor) Tile /,""))}</span>${t.w?`<em class="tsz" dir="ltr">${tSize(t)}</em>`:""}${COL&&nSz(t,z)>1?`<em class="tmul">${nSz(t,z)} مقاسات</em>`:""}</button>`).join("")}</div>`}
    <div class="spec" id="tspec"></div>`;
   host.querySelectorAll("[data-surf]").forEach(b=>b.onclick=()=>{const k=b.dataset.surf;if(grp==="living"){livingCat=k;renderTiles(host,k);syncNav("living")}else{bathCat={ball:"ball",floor:"bfloor",wall:"bwall"}[k];renderBath()}});
   host.querySelectorAll("[data-type]").forEach(b=>b.onclick=()=>{s.type=b.dataset.type==="الكل"?null:b.dataset.type;s.size=null;s.th=null;renderTiles(host,z)});
@@ -1568,6 +1638,7 @@ const pfoot=()=>`<div class="pfoot"><span>فريق المبيعات الخارج
 const catEl=document.getElementById("catalog"),book=document.getElementById("book");
 let pages=[],pi=0;
 function buildPages(){
+  if(window._colMode)return colPages();
   const out=[];
   /* same datasheet shared by several products (same size) → print it once, after the last of them */
   const shOf=it=>{const offL=it._ds&&it._ds.length?it._ds:(it.ds&&it.ds.length?it.ds:null);return dimP((offL||[it._sheet||SHEETS[it.sheet]]).filter(Boolean),it.dim)},
@@ -1648,8 +1719,8 @@ async function exportPdf(mode,lang,dsKeys){ /* mode: cat | ds | ms | ms+pq | pq 
         const r=Math.min(210/im.naturalWidth,297/im.naturalHeight),w=im.naturalWidth*r,h=im.naturalHeight*r;if(n++)pdf.addPage();pdf.addImage(src,"JPEG",(210-w)/2,(297-h)/2,w,h)}
       blob=pdf.output("blob");const sz=ks.map(k=>k.split("|")[1]).filter((v,i,a)=>a.indexOf(v)===i).join("_");name=`داتاشيت-${sz}-الخزف-السعودي.pdf`}
     else if(mode==="profile"){blob=await (await fetch(DOCS.profile[lang])).blob();name=lang==="ar"?"الملف-التعريفي-الخزف-السعودي.pdf":"Saudi-Ceramics-Company-Profile.pdf"}
-    else{let pdf;if(mode==="cat"){window._noSheets=true;try{pages=buildPages();pdf=await renderPagesPdf()}finally{window._noSheets=false;pages=buildPages()}}else pdf=await renderPagesPdf();const title=mode==="cat"||window._catMode?"كتالوج":"Material-Submittal";
-      if(mode==="ms"||mode==="cat"){blob=pdf.output("blob");name=fname(title)}
+    else{let pdf;if(mode==="col"){window._colMode=true;try{pages=buildPages();if(!pages.length){say("ما في بلاط من المجموعات الجديدة بالاختيار");return false}pdf=await renderPagesPdf()}finally{window._colMode=false;pages=buildPages()}}else if(mode==="cat"){window._noSheets=true;try{pages=buildPages();pdf=await renderPagesPdf()}finally{window._noSheets=false;pages=buildPages()}}else pdf=await renderPagesPdf();const title=mode==="col"?"كتالوج-المجموعات":mode==="cat"||window._catMode?"كتالوج":"Material-Submittal";
+      if(mode==="ms"||mode==="cat"||mode==="col"){blob=pdf.output("blob");name=fname(title)}
       else{const parts=[pdf.output("arraybuffer"),await (await fetch(DOCS.pq[lang])).arrayBuffer()];if(document.getElementById("xFinCk").checked)for(const f of FIN)parts.push(await (await fetch(f)).arrayBuffer());blob=await mergePdfs(parts);name=fname(title+"-PreQualification")}}
     const ok=await saveBlob(blob,name);if(!ok)return false;
     say("تم حفظ الملف PDF");track(mode==="ds"?"تصدير داتاشيت المقاس":mode==="pq"?"تحميل Pre-Qualification":mode==="profile"?"تحميل الملف التعريفي":mode==="cat"?"تصدير كتالوج فقط":mode==="ms"?"تصدير PDF":"تصدير PDF + Pre-Qualification");
@@ -1659,6 +1730,7 @@ async function exportPdf(mode,lang,dsKeys){ /* mode: cat | ds | ms | ms+pq | pq 
 const xd=document.createElement("div");xd.id="exportDlg";xd.hidden=true;xd.setAttribute("role","dialog");xd.setAttribute("aria-label","خيارات التصدير");
 xd.innerHTML=`<div class="xbox"><div class="xhead"><h3>تصدير الملف</h3><button class="x" type="button" id="xClose" aria-label="إغلاق">×</button></div>
  <label class="xopt"><input type="radio" name="xm" value="cat"><span><b>الكتالوج فقط</b><small>صور المنتجات المختارة ومواصفاتها، بدون الداتا شيت</small></span></label>
+ <label class="xopt"><input type="radio" name="xm" value="col"><span><b>كتالوج المجموعات ✦</b><small>كل تصميم بصفحة: صورة الغرفة، كل مقاساته جنب بعض بنفس النسبة، والأكواد، مع فهرس للمجموعات</small></span></label>
  <label class="xopt"><input type="radio" name="xm" value="ds"><span><b>الداتا شيت للمقاس فقط</b><small>الداتا شيت الرسمية للمقاس والسماكة المختارة، بدون صور المنتجات</small></span></label>
  <label class="xopt"><input type="radio" name="xm" value="ms" checked><span><b>Material Submittal</b><small>صور المنتجات + الداتا شيت + الكميات</small></span></label>
  <label class="xopt"><input type="radio" name="xm" value="ms+pq"><span><b>Material Submittal + Pre-Qualification</b><small>الكتالوج ومعه ملف التأهيل المسبق (الملف التعريفي، السجلات، الشهادات، الاعتمادات، المشاريع)</small></span></label>
@@ -1678,7 +1750,7 @@ const xSync=()=>{const m=xd.querySelector('input[name=xm]:checked').value;docume
 xd.querySelectorAll('input[name=xm]').forEach(r=>r.onchange=xSync);
 xd.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{xLang=b.dataset.l;xd.querySelectorAll('[data-l]').forEach(c=>c.setAttribute("aria-pressed",String(c===b)))});
 document.getElementById("xClose").onclick=()=>{xd.hidden=true;if(xCtx&&xCtx.cancel)xCtx.cancel()};
-function openExport(ctx){xCtx=ctx||null;const none=!!(ctx&&ctx.noItems),hasDs=ctx?!!(ctx.dsKeys&&ctx.dsKeys.length):cart.some(i=>i.tile);xd.querySelectorAll('input[name=xm]').forEach(r=>{const prod=["cat","ms","ms+pq"].includes(r.value);r.closest("label").hidden=r.value==="ds"?!hasDs:none&&prod});xd.querySelector('input[value='+(none?(hasDs?'"ds"':'"pq"'):'"ms"')+']').checked=true;xSync();xd.hidden=false}
+function openExport(ctx){xCtx=ctx||null;const none=!!(ctx&&ctx.noItems),hasCol=!!COL&&(ctx?!!ctx.hasCol:cart.some(i=>i.tile&&famOf(i.tile))),hasDs=ctx?!!(ctx.dsKeys&&ctx.dsKeys.length):cart.some(i=>i.tile);xd.querySelectorAll('input[name=xm]').forEach(r=>{const prod=["cat","ms","ms+pq","col"].includes(r.value);r.closest("label").hidden=r.value==="ds"?!hasDs:r.value==="col"?(none||!hasCol):none&&prod});xd.querySelector('input[value='+(none?(hasDs?'"ds"':'"pq"'):hasCol&&ctx?'"col"':'"ms"')+']').checked=true;xSync();xd.hidden=false}
 document.getElementById("xGo").onclick=async()=>{const m=xd.querySelector('input[name=xm]:checked').value,b=document.getElementById("xGo");b.disabled=true;b.textContent="جاري التجهيز…";
   try{if(xCtx&&xCtx.run)await xCtx.run(m,xLang);else await exportPdf(m,xLang)}finally{b.disabled=false;b.textContent="تصدير";xd.hidden=true;xCtx=null}};
 pdfBtn.onclick=()=>openExport();
@@ -1715,15 +1787,20 @@ function render(){
     f.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{size=b.dataset.s==="الكل"?null:b.dataset.s;th=null;render()});
     f.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{th=b.dataset.t==="الكل"?null:b.dataset.t;render()});
     L=L.filter(i=>(!size||i.size===size)&&(!th||i.th===th)&&(!pcol||nSz(i.tile)>1));if(COL&&cat!=="fac"){f.insertAdjacentHTML("beforeend",`<div class="tfilt"><span>المجموعة</span><div class="chips"><button type="button" data-pc="0" aria-pressed="${!pcol}">كل التصاميم</button><button type="button" data-pc="1" aria-pressed="${pcol}">تصاميم بأكثر من مقاس</button></div></div>`);f.querySelectorAll("[data-pc]").forEach(b=>b.onclick=()=>{pcol=b.dataset.pc==="1";render()})}}else f.innerHTML="";
-  const g=document.getElementById("pkGrid");g.innerHTML=L.map((i,n)=>`<button type="button" data-n="${n}" aria-pressed="${sel.has(i.key)}" title="${esc(i.name)}"><img alt="" src="${i.img}">${i.size?`<em class="tsz" dir="ltr">${i.size}</em>`:""}${i.tile&&COL&&nSz(i.tile)>1?`<em class="tmul">${nSz(i.tile)} مقاسات</em>`:""}<i class="ck">✓</i><span>${esc(i.name)}</span></button>`).join("");
-  g.querySelectorAll("button").forEach(b=>b.onclick=()=>{const i=L[+b.dataset.n];if(sel.has(i.key))sel.delete(i.key);else sel.set(i.key,i);b.setAttribute("aria-pressed",String(sel.has(i.key)));count()});
+  const g=document.getElementById("pkGrid"),gv=!!(COL&&isT);g.classList.toggle("gv",gv);
+  const C=[];if(gv&&!size&&cat!=="fac"){const m=new Map();L.forEach(i=>{const c=COL.c[i.key];if(!c){C.push([i]);return}if(!m.has(c[0])){m.set(c[0],C.length);C.push([])}C[m.get(c[0])].push(i)})}else L.forEach(i=>C.push([i]));
+  const rep=G=>G.reduce((a,b)=>area(b.tile)>area(a.tile)?b:a),on=G=>G.every(i=>sel.has(i.key));
+  const inner=G=>{const i=G.length>1?rep(G):G[0],k=G.filter(x=>sel.has(x.key)).length;if(!gv)return `<img alt="" src="${i.img}">${i.size?`<em class="tsz" dir="ltr">${i.size}</em>`:""}<i class="ck">✓</i><span>${esc(i.name)}</span>`;
+    return famCard(i.tile,null,G.length===1&&!!size,k&&k<G.length?`<em class="gpart">${k} من ${G.length}</em>`:G.length>1&&k===G.length?`<em class="gpart">كل المقاسات · ${G.length}</em>`:"")+`<i class="ck">✓</i>`};
+  g.innerHTML=C.map((G,n)=>`<button type="button" data-n="${n}" aria-pressed="${on(G)}" title="${esc(G[0].name)}${G.length>1?` · ${G.length} مقاسات`:""}">${inner(G)}</button>`).join("");
+  g.querySelectorAll("button").forEach(b=>b.onclick=()=>{const G=C[+b.dataset.n],all=on(G);G.forEach(i=>all?sel.delete(i.key):sel.set(i.key,i));b.setAttribute("aria-pressed",String(on(G)));b.innerHTML=inner(G);count()});
   document.getElementById("pkAll").onclick=()=>{const all=L.every(i=>sel.has(i.key));L.forEach(i=>all?sel.delete(i.key):sel.set(i.key,i));render()};
-  document.getElementById("pkCount").textContent=`${L.length} منتج`;count()}
+  document.getElementById("pkCount").textContent=gv&&C.length!==L.length?`${C.length} تصميم · ${L.length} منتج · اختيار التصميم يحدد كل مقاساته`:`${L.length} منتج`;count()}
 function count(){document.getElementById("pkSel").textContent=sel.size?`محدد ${sel.size} منتج`:size?"بدون منتجات: تقدر تصدّر داتا شيت المقاس "+size+" أو ملفات الشركة":"بدون منتجات: تقدر تصدّر Pre-Qualification أو الملف التعريفي، أو اختر مقاس لتصدير الداتا شيت";document.getElementById("pkGo").textContent=sel.size?"صدّر الكتالوج":size?"تصدير الداتا شيت / ملفات الشركة":"تصدير ملفات الشركة"}
 document.getElementById("pkClose").onclick=()=>pk.hidden=true;
 document.getElementById("pkGo").onclick=()=>{
   const isT=["cer","por","fac"].includes(cat),dk=[...new Set([...[...sel.values()].filter(i=>i.tile).map(i=>dsKey(i.tile)),...(isT&&size?items().filter(i=>i.size===size&&(!th||i.th===th)).map(i=>dsKey(i.tile)):[])])];
-  openExport({noItems:!sel.size,dsKeys:dk,run:async(mode,lang)=>{
+  openExport({noItems:!sel.size,dsKeys:dk,hasCol:[...sel.values()].some(i=>i.tile&&famOf(i.tile)),run:async(mode,lang)=>{
     if(mode==="profile"||mode==="pq")return exportPdf(mode,lang);if(mode==="ds")return exportPdf("ds",lang,dk);if(!sel.size){say("حدد منتجات أول");return}
     const saved=cart.splice(0,cart.length),list=[...sel.values()].map(i=>i.make());cart.push(...list);window._catMode=true;
     try{await Promise.all(cart.filter(i=>i.tile).map(async i=>{const r=await pageImg(i.tile);i.photo=r.photo||i.photo;i._sheet=r.sheet;i._ds=await officialDS(i.tile)}));
