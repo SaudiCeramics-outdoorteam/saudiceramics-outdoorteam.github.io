@@ -242,7 +242,7 @@ $('#dclear').addEventListener('click',()=>{SL=[];saveSL();drawSL()});
 $('#dcopy').addEventListener('click',()=>copy('الخزف السعودي – البلاط المختار\n'+SL.map((s,k)=>`${k+1}. ${s.name}${s.type?' – '+ty(s.type):''} | ${s.size} سم | ${s.fin} | ${s.code}`).join('\n')));
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&D.some(f=>f.id===h))open(h,false)});
 $('#count').textContent='جاري تحميل المجموعات…';
-fetch('data/collections.json').then(r=>r.json()).then(d=>{D=d;if(/[?&]col=1/.test(location.search))st.multi='1';const qq=new URLSearchParams(location.search).get('q');if(qq){st.q=qq;$('#q').value=qq}saveSL();filters();render();const h=location.hash.slice(1);if(h)open(h,false)}).catch(()=>{$('#count').textContent='ما قدرنا نحمّل المجموعات. حدّث الصفحة وجرب مرة ثانية.'});
+fetch('data/collections.json?v=2').then(r=>r.json()).then(d=>{D=d;if(/[?&]col=1/.test(location.search))st.multi='1';const qq=new URLSearchParams(location.search).get('q');if(qq){st.q=qq;$('#q').value=qq}saveSL();filters();render();const h=location.hash.slice(1);if(h)open(h,false)}).catch(()=>{$('#count').textContent='ما قدرنا نحمّل المجموعات. حدّث الصفحة وجرب مرة ثانية.'});
 }
 </script>
 </body>

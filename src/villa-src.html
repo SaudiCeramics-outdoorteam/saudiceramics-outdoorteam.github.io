@@ -1136,7 +1136,7 @@ async function pageImg(t){if(t.src==="fac")return{sheet:SHEETS["t"+t.code],photo
 /* ---------- collections from the 2026 catalogues: one design in several sizes, new room / close-up / face photos ---------- */
 let COL=null,pcol=false;
 const colName=t=>{const c=COL&&COL.c[t.code];if(c&&/^Ceramic (Wall|Floor) Tile/.test(t.name)){t._oname=t._oname||t.name;t.name=c[1]}};
-fetch("data/col.json?v=3").then(r=>r.json()).then(d=>{COL=d;(typeof TILES!=="undefined"&&TILES||[]).forEach(colName);try{refreshTilePanel()}catch(e){}}).catch(()=>{});
+fetch("data/col.json?v=4").then(r=>r.json()).then(d=>{COL=d;(typeof TILES!=="undefined"&&TILES||[]).forEach(colName);try{refreshTilePanel()}catch(e){}}).catch(()=>{});
 const famOf=t=>{const c=t&&COL&&COL.c[t.code];return c?COL.f[c[0]]:null};
 const zoneOk=(x,z)=>!z||[].concat(TZ[z].list||z).some(q=>(x.zones||[]).includes(q));
 const area=x=>(+x.w||0)*(+x.h||0);
