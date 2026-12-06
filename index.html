@@ -1136,7 +1136,7 @@ async function pageImg(t){if(t.src==="fac")return{sheet:SHEETS["t"+t.code],photo
 /* ---------- collections from the 2026 catalogues: one design in several sizes, new room / close-up / face photos ---------- */
 let COL=null,pcol=false;
 const colName=t=>{const c=COL&&COL.c[t.code];if(c&&/^Ceramic (Wall|Floor) Tile/.test(t.name)){t._oname=t._oname||t.name;t.name=c[1]}};
-fetch("data/col.json").then(r=>r.json()).then(d=>{COL=d;(typeof TILES!=="undefined"&&TILES||[]).forEach(colName);try{refreshTilePanel()}catch(e){}}).catch(()=>{});
+fetch("data/col.json?v=3").then(r=>r.json()).then(d=>{COL=d;(typeof TILES!=="undefined"&&TILES||[]).forEach(colName);try{refreshTilePanel()}catch(e){}}).catch(()=>{});
 const famOf=t=>{const c=t&&COL&&COL.c[t.code];return c?COL.f[c[0]]:null};
 const zoneOk=(x,z)=>!z||[].concat(TZ[z].list||z).some(q=>(x.zones||[]).includes(q));
 const area=x=>(+x.w||0)*(+x.h||0);
@@ -1153,28 +1153,28 @@ function sizeBoard(t,z){const L=sibs(t,z);if(L.length<2)return"";const mx=Math.m
   return `<div class="szboard"><h4>نفس التصميم بمقاسات ثانية <small>(مرسومة بنفس النسبة)</small> <a href="collections.html?q=${t.code}" target="_blank" rel="noopener" style="font-size:12px;font-weight:400">عرض المجموعة ↗</a></h4><div class="szrow">${L.map(x=>scaleBox(x,K,t,`data-sib="${x.code}" title="${esc(x.name)} · ${x.code}"`)).join("")}</div></div>`}
 function colGallery(sp,t){const L=colImgs(t);if(!L.length)return false;const ph=sp.querySelector("#tPhoto");if(!ph)return false;
   ph.outerHTML=`<img class="photo" id="tPhoto" title="اضغط للتكبير" alt="${esc(t.name)}" src="${L[0][1]}"><div class="gal">${L.map(([a,b],i)=>`<button type="button" data-g="${i}" aria-pressed="${i===0}"><img alt="" src="${b}"><span>${a}</span></button>`).join("")}</div>`;
-  const big=sp.querySelector("#tPhoto");big.onclick=()=>zoom(big.src,t.name);
+  const big=sp.querySelector("#tPhoto");big.onclick=()=>{if(!cvOpen(t,{z:tileZone,list:[]}))zoom(big.src,t.name)};
   sp.querySelectorAll(".gal button").forEach(b=>b.onclick=()=>{big.src=L[+b.dataset.g][1];sp.querySelectorAll(".gal button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))});return true}
-function alsoSizes(t){const L=sibs(t);if(L.length<2)return"";const mx=Math.max(...L.map(x=>Math.max(+x.w,+x.h)));const K=64/mx;
+function alsoSizes(t){const L=sibs(t);if(L.length<2)return"";const mx=Math.max(...L.map(x=>Math.max(+x.w,+x.h)));const K=88/mx;
   return `<div class="also"><span>نفس التصميم متوفر بالمقاسات:</span><div class="alsorow">${L.map(x=>{const w=Math.min(+x.w,+x.h),h=Math.max(+x.w,+x.h);return `<figure class="${x===t?"on":""}"><i style="width:${Math.max(8,w*K)}px;height:${Math.max(8,h*K)}px"><img alt="" src="${x.thumb}"></i><figcaption><bdi dir="ltr">${tSize(x)}</bdi> · ${x.t} سم<br>${x.code}</figcaption></figure>`}).join("")}</div></div>`}
 {const css=document.createElement("style");css.textContent=`.tgrid button{position:relative}.tmul{position:absolute;top:6px;left:6px;background:var(--accent);color:#fff;font-style:normal;font-size:11px;line-height:1;padding:4px 7px;border-radius:999px;z-index:1}
 .szboard{margin:10px 0}.szboard h4{margin:0 0 6px;font-size:14px}.szboard small{color:var(--muted);font-weight:400}
 .szrow{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 12px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--solid)}
 .szb{border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;color:inherit;font:inherit}
-.szb i{display:block;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.2),0 5px 12px -6px rgba(0,0,0,.5);outline:1px solid var(--line)}.szb i img{width:100%;height:100%;object-fit:cover;display:block}
+.szb i{display:block;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.2),0 5px 12px -6px rgba(0,0,0,.5);outline:1px solid rgba(29,35,41,.4)}.szb i img{width:100%;height:100%;object-fit:cover;display:block}
 .szb span{font-size:12px;white-space:nowrap}.szb[aria-pressed=true] i{outline:2px solid var(--accent);outline-offset:2px}.szb[aria-pressed=true] span{color:var(--accent);font-weight:600}
 .gal{display:flex;gap:6px;overflow-x:auto;margin:6px 0 8px}.gal button{flex:none;width:64px;border:2px solid transparent;border-radius:6px;padding:0;background:none;cursor:pointer;color:inherit;font:inherit}
 .gal button img{width:100%;height:46px;object-fit:cover;border-radius:4px;display:block}.gal button span{font-size:10px;display:block;text-align:center}.gal button[aria-pressed=true]{border-color:var(--accent)}
-.also{margin-top:8px}.also>span{font-size:12px;color:#6b6457}.alsorow{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 12px;margin-top:4px}
-.also figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:3px}.also i{display:block;overflow:hidden;outline:1px solid rgba(0,0,0,.2)}.also i img{width:100%;height:100%;object-fit:cover;display:block}
-.also figcaption{font-size:9px;text-align:center;line-height:1.3;color:#555}.also figure.on i{outline:2px solid #1f4e8c}.also figure.on figcaption{color:#1f4e8c;font-weight:600}`;document.head.appendChild(css)}
+.also{margin-top:8px}.also>span{font-size:12px;color:#6b6457}.alsorow{display:inline-flex;flex-wrap:wrap;align-items:flex-end;gap:8px 14px;margin-top:4px;padding:8px 10px;background:#e8ecee;border-radius:6px}
+.also figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:3px}.also i{display:block;overflow:hidden;border:1px solid #8c959b;box-shadow:0 4px 8px -4px rgba(0,0,0,.45)}.also i img{width:100%;height:100%;object-fit:cover;display:block}
+.also figcaption{font-size:10.5px;text-align:center;line-height:1.3;color:#555}.also figure.on i{border:2px solid #1f4e8c}.also figure.on figcaption{color:#1f4e8c;font-weight:600}`;document.head.appendChild(css)}
 
 /* ---------- gallery-style cards + collection catalogue pages ---------- */
 const LKA={Wood:"خشبي",Travertine:"ترافرتين",Marble:"رخامي",Cement:"إسمنتي",Terrazzo:"تيرازو",Stone:"حجري"},TNA={White:"أبيض وفاتح",Beige:"بيج وكريمي",Grey:"رمادي",Dark:"غامق",Brown:"بني"},TYA={Wall:"جدار",Floor:"أرضية",Decor:"ديكور","Wall Decor":"ديكور جدار"};
 const NC=p=>p?"data/nc/"+p:null;
 function famPics(t){const f=famOf(t);if(!f)return[t.thumb,null,t.thumb];
-  if(f.l==="Porcelain"){const m=f.im[t.code]||{},a=Object.values(f.im).find(x=>x.t)||{};return[NC(m.t||f.t||a.t),NC(m.f||m.d||a.f),NC(m.r||a.r)]}
-  return[NC(f.t),NC((f.sw||[])[0]||f.d),NC(f.r)]}
+  if(f.l==="Porcelain"){const m=f.im[t.code]||{},a=Object.values(f.im).find(x=>x.t)||{};return[NC(m.t||f.t||a.t||m.r||a.r),NC(m.f||m.d||a.f),NC(m.r||a.r)]}
+  return[NC(f.t||f.r),NC((f.sw||[])[0]||f.d),NC(f.r)]}
 function famSizesOf(t,z){const m=new Map();sibs(t,z).forEach(x=>{const k=tSize(x);if(!m.has(k))m.set(k,x)});return[...m.values()]}
 function miniSizes(t,z,hl){const A=famSizesOf(t,z),mx=Math.max(...A.map(x=>Math.max(+x.w,+x.h)),1);
   return `<span class="gmn">${A.map(x=>{const w=Math.min(+x.w,+x.h),h=Math.max(+x.w,+x.h);return `<i class="${hl&&tSize(x)===tSize(t)?"on":""}" style="width:${Math.max(4,w/mx*24)}px;height:${Math.max(4,h/mx*24)}px"></i>`}).join("")}<b>${A.length>1?A.length+" مقاسات":`<bdi dir="ltr">${tSize(t)}</bdi> سم`}</b></span>`}
@@ -1184,28 +1184,66 @@ function famCard(t,z,hl,extra){const f=famOf(t),[a,b]=famPics(t);
 function grpFam(L,cur){if(!COL)return L;const seen=new Map(),out=[];
   L.forEach(t=>{const c=COL.c[t.code];if(!c){out.push(t);return}const k=c[0];
     if(!seen.has(k)){seen.set(k,out.length);out.push(t)}else{const j=seen.get(k),o=out[j];if(t===cur||(o!==cur&&area(t)>area(o)))out[j]=t}});return out}
-/* collection catalogue: an index page, then one page per design with every size side by side */
+/* collection catalogue: index, then two pages per design (room photo, then close-up + every size to scale + codes).
+   Photos are marked data-ph: at export they are laid into the PDF at full resolution over the text layer. */
 function colPages(){const fams=[],by=new Map();
   cart.forEach(it=>{const t=it.tile,f=t&&famOf(t);if(!f)return;if(!by.has(f)){by.set(f,new Set());fams.push(f)}by.get(f).add(t.code)});
   if(!fams.length)return[];
-  const P=f=>{const r=f.l==="Porcelain"?Object.values(f.im)[0]||{}:f;return r};
-  const face=(f,code,i)=>NC(f.l==="Porcelain"?((f.im[code]||{}).f||(f.im[code]||{}).d||P(f).f):((f.sw||[])[i]||(f.sw||[])[0]||f.d));
-  const room=(f,codes)=>{if(f.l==="Porcelain"){const c=[...codes].find(c=>f.im[c]&&f.im[c].r);return NC(c?f.im[c].r:P(f).r)}return NC(f.r)};
-  const out=[];const per=12;
-  for(let s=0;s<fams.length&&fams.length>1;s+=per){const part=fams.slice(s,s+per);
-    out.push(`<div class="prodp" style="padding:0!important;gap:0;display:block;height:100%"><div class="colx"><div class="cxh"><span class="eyebrow">كتالوج المجموعات · Collections ${new Date().getFullYear()}</span><h2>${fams.length} تصميم بكل مقاساتها</h2>${fams.length>per?`<small>${s/per+1} / ${Math.ceil(fams.length/per)}</small>`:""}</div>
-    <div class="cxg">${part.map((f,k)=>{const n=new Set(f.it.map(r=>`${+r[1]}×${+r[2]}`)).size;return `<div class="cxc"><div class="cxp" style="background-image:url('${room(f,by.get(f))}')"><b>${s+k+1}</b></div><div class="cxn" dir="ltr">${esc(f.n)}</div><small>${f.l==="Porcelain"?"بورسلان":"سيراميك"} · ${LKA[f.k]||f.k} · ${n>1?n+" مقاسات":"مقاس واحد"}</small></div>`}).join("")}</div></div></div>`)}
-  fams.forEach((f,fi)=>{const codes=by.get(f),L=f.it;const mx=Math.max(...L.map(r=>Math.max(+r[1],+r[2])),1),K=130/mx;
-    const tile=r=>TILES.find(x=>x.code===r[0]);
-    const boxes=[];const seenSz=new Set();L.forEach((r,i)=>{const key=`${+r[1]}×${+r[2]}|${r[3]}`;if(seenSz.has(key))return;seenSz.add(key);const w=Math.min(+r[1],+r[2]),h=Math.max(+r[1],+r[2]),src=face(f,r[0],i)||(tile(r)||{}).thumb;
-      boxes.push(`<div class="cpb${codes.has(r[0])?" on":""}"><i style="width:${Math.max(10,w*K)}px;height:${Math.max(10,h*K)}px;background-image:url('${src}')"></i><span><bdi dir="ltr">${+r[1]}×${+r[2]}</bdi>${r[3]?` · ${TYA[r[3]]||esc(r[3])}`:""}</span></div>`)});
-    const rows=L.map(r=>{const t=tile(r);return `<tr class="${codes.has(r[0])?"on":""}"><td class="cd" dir="ltr">${r[0]}</td><td><bdi dir="ltr">${+r[1]}×${+r[2]}</bdi> سم</td><td>${t?`<bdi dir="ltr">${t.t}</bdi> سم`:"—"}</td><td dir="ltr">${esc(r[4]||"")}</td><td>${r[3]?TYA[r[3]]||esc(r[3]):"أرضيات وجدران"}</td></tr>`}).join("");
-    const pics=f.l==="Porcelain"?[P(f).d,P(f).f]:[f.d,(f.sw||[])[0]];
-    out.push(`<div class="prodp" style="padding:0!important;gap:0;display:block;height:100%"><div class="colp"><div class="cph" style="background-image:url('${room(f,codes)}')"><span class="cpn">${String(fi+1).padStart(2,"0")}</span><div class="cpst">${pics.filter(Boolean).map(p=>`<i style="background-image:url('${NC(p)}')"></i>`).join("")}</div></div>
-     <div class="cpbody"><div class="cphd"><span class="eyebrow">${f.l==="Porcelain"?"بورسلان · Porcelain":"سيراميك · Ceramic"} · ${LKA[f.k]||f.k}${f.tn?` · ${TNA[f.tn]||f.tn}`:""}</span><h2 dir="ltr">${esc(f.n)}</h2>${f.ds?`<p dir="ltr">${esc(f.ds)}</p>`:""}</div>
-     <div class="cpsz"><span class="cpl">${seenSz.size>1?`نفس التصميم بـ ${seenSz.size} مقاسات · مرسومة بنفس النسبة`:"المقاس"}</span><div class="cpbs">${boxes.join("")}</div></div>
-     <table class="cpt"><tr><th>الكود</th><th>المقاس</th><th>السماكة</th><th>السطح</th><th>الاستخدام</th></tr>${rows}</table></div></div></div>`)});
+  const W='<div class="prodp" style="padding:0!important;gap:0;display:block;height:100%">';
+  const P1=f=>f.l==="Porcelain"?Object.values(f.im).find(x=>x.r)||{}:f;
+  const room=(f,codes)=>{if(f.l==="Porcelain"){const c=[...codes].find(c=>f.im[c]&&f.im[c].r);return NC(c?f.im[c].r:P1(f).r)}return NC(f.r)};
+  const det=(f,codes)=>{if(f.l==="Porcelain"){const c=[...codes].find(c=>f.im[c]&&f.im[c].d);return NC(c?f.im[c].d:P1(f).d)}return NC(f.d)};
+  const face=(f,r,i)=>NC(f.l==="Porcelain"?((f.im[r[0]]||{}).f||(f.im[r[0]]||{}).d||P1(f).f):((f.sw||[])[i]||(f.sw||[])[0]||f.d));
+  const kick=f=>`${f.l==="Porcelain"?"بورسلان":"سيراميك"} · ${LKA[f.k]||f.k}${f.tn?` · ${TNA[f.tn]||f.tn}`:""}`;
+  const nSzF=f=>new Set(f.it.map(r=>`${+r[1]}×${+r[2]}`)).size;
+  const ph=(src,cls,st)=>`<div class="${cls}" data-ph="${src}" style="background-image:url('${src}');${st||""}"></div>`;
+  const out=[];const per=12,yr=new Date().getFullYear();
+  if(fams.length>1)for(let s=0;s<fams.length;s+=per){const part=fams.slice(s,s+per);
+    out.push(`${W}<div class="cX"><div class="cXh"><span class="cE">الخزف السعودي · كتالوج المجموعات ${yr}</span><h2>${fams.length} تصميم، كل تصميم بكل مقاساته</h2>${fams.length>per?`<small>${s/per+1} / ${Math.ceil(fams.length/per)}</small>`:""}</div>
+    <div class="cXg" style="grid-template-rows:repeat(${Math.ceil(part.length/3)},${part.length<10?"250px":"minmax(0,1fr)"})">${part.map((f,k)=>`<div class="cXc">${ph(room(f,by.get(f)),"cXp")}<div class="cXt"><b>${String(s+k+1).padStart(2,"0")}</b><span dir="ltr">${esc(f.n)}</span></div><small>${kick(f)} · ${nSzF(f)>1?nSzF(f)+" مقاسات":"مقاس واحد"}</small></div>`).join("")}</div></div></div>`)}
+  fams.forEach((f,fi)=>{const codes=by.get(f),L=f.it,n=nSzF(f),no=String(fi+1).padStart(2,"0");
+    const mxA=Math.max(...L.map(r=>Math.max(+r[1],+r[2])),1);
+    out.push(`${W}<div class="cA">${ph(room(f,codes),"cAp")}<div class="cAc"><div class="cAn">${no}</div><div class="cAm"><span class="cE">${kick(f)}</span><h2 dir="ltr">${esc(f.n)}</h2></div>
+      <div class="cAs">${(()=>{const seen=new Set();return L.filter(r=>{const k=`${+r[1]}×${+r[2]}`;if(seen.has(k))return false;seen.add(k);return true}).map(r=>{const w=Math.min(+r[1],+r[2]),h=Math.max(+r[1],+r[2]);return `<i style="width:${Math.max(5,w/mxA*34)}px;height:${Math.max(5,h/mxA*34)}px"></i>`}).join("")})()}<span>${n>1?n+" مقاسات":"مقاس واحد"}</span></div></div></div></div>`);
+    const K=Math.min(170/mxA,(560/L.length)/Math.max(...L.map(r=>Math.min(+r[1],+r[2])/1)) );
+    const seen=new Set(),B=[];L.forEach((r,i)=>{const key=`${+r[1]}×${+r[2]}|${r[3]}`;if(seen.has(key))return;seen.add(key);B.push([r,i])});
+    const k2=Math.min(210/mxA,(600-B.length*22)/B.reduce((a,[r])=>a+Math.min(+r[1],+r[2]),0));
+    const x=r=>(f.x||{})[r[0]]||[],th=r=>{const t=TILES.find(q=>q.code===r[0]);return t?t.t:x(r)[0]};
+    const app=x(L[0])[1]||f.ap||"";
+    out.push(`${W}<div class="cB"><div class="cBt">${ph(det(f,codes),"cBd")}<div class="cBx"><span class="cE">${no} · ${kick(f)}</span><h3 dir="ltr">${esc(f.n)}</h3>${f.ds?`<p dir="ltr">${esc(f.ds)}</p>`:""}
+      <dl>${app?`<div><dt>الاستخدام</dt><dd dir="ltr">${esc(app)}</dd></div>`:""}<div><dt>السطح</dt><dd dir="ltr">${esc([...new Set(L.map(r=>r[4]).filter(Boolean))].join(" / "))}</dd></div>${f.l==="Porcelain"?`<div><dt>الحواف</dt><dd>مشطوفة · Rectified</dd></div>`:""}</dl></div></div>
+      <div class="cBs"><h4>${n>1?`المقاسات المتوفرة · ${n} مقاسات مرسومة بنفس النسبة`:"المقاس المتوفر"}</h4><div class="cBr">${B.map(([r,i])=>{const w=Math.min(+r[1],+r[2]),h=Math.max(+r[1],+r[2]);return `<div class="cBb"><div class="cBf">${ph(face(f,r,i),"cBi",`width:${Math.max(14,w*k2)}px;height:${Math.max(14,h*k2)}px`)}</div><b dir="ltr">${+r[1]}×${+r[2]}</b><small>${r[3]?(TYA[r[3]]||esc(r[3]))+" · ":""}${th(r)?th(r)+" سم":""}</small></div>`}).join("")}</div></div>
+      <div class="cBtw"><table class="cBtb"><tr><th>الكود</th><th>المقاس (سم)</th><th>السماكة</th><th>السطح</th>${L.some(r=>r[3])?"<th>النوع</th>":""}</tr>${L.map(r=>`<tr><td class="cd" dir="ltr">${r[0]}</td><td dir="ltr">${+r[1]}×${+r[2]}</td><td>${th(r)?th(r)+" سم":"—"}</td><td dir="ltr">${esc(r[4]||"")}</td>${L.some(q=>q[3])?`<td>${r[3]?TYA[r[3]]||esc(r[3]):""}</td>`:""}</tr>`).join("")}</table></div></div></div>`)});
   return out}
+/* lay each data-ph photo into the PDF page at its own resolution, cropped like background-size:cover */
+async function photoLayer(pdf,el){const R=el.getBoundingClientRect(),sx=210/R.width,sy=297/R.height;
+  for(const d of el.querySelectorAll("[data-ph]")){const r=d.getBoundingClientRect();if(r.width<2||r.height<2)continue;const im=new Image();im.src=d.dataset.ph;try{await im.decode()}catch(e){continue}
+    const ba=r.width/r.height,ia=im.naturalWidth/im.naturalHeight;let sw,sh;if(ia>ba){sh=im.naturalHeight;sw=sh*ba}else{sw=im.naturalWidth;sh=sw/ba}
+    const c=document.createElement("canvas");c.width=Math.round(sw);c.height=Math.round(sh);c.getContext("2d").drawImage(im,(im.naturalWidth-sw)/2,(im.naturalHeight-sh)/2,sw,sh,0,0,c.width,c.height);
+    pdf.addImage(c.toDataURL("image/jpeg",.93),"JPEG",(r.left-R.left)*sx,(r.top-R.top)*sy,r.width*sx,r.height*sy,undefined,"FAST")}}
+{const css=document.createElement("style");css.textContent=`.page.export [data-ph]{background-image:none!important;background-color:#e9ecec}
+.cA,.cB,.cX{height:100%;box-sizing:border-box;background:#fbfaf7;color:#1d2329;display:flex;flex-direction:column}
+.cE{font:500 11.5px var(--body);letter-spacing:.04em;color:#1f4e8c}
+[data-ph]{background-size:cover;background-position:center;background-color:#e9ecec}
+.cAp{flex:1;min-height:0}
+.cAc{display:flex;align-items:flex-end;gap:22px;padding:22px 34px 20px;border-bottom:1px solid rgba(29,35,41,.1)}
+.cAn{font:300 64px/0.9 var(--body);color:#c3c9cc;letter-spacing:-.02em}
+.cAm{flex:1;min-width:0}.cAm h2{font:600 44px/1.05 var(--display);margin:6px 0 0;text-align:right;letter-spacing:.01em}
+.cAs{display:flex;align-items:flex-end;gap:4px;padding-bottom:6px}.cAs i{display:block;border:1.5px solid #1d2329;border-radius:1px}.cAs span{font-size:12px;color:#5d6670;margin-inline-start:8px;white-space:nowrap}
+.cB{padding:0}.cBt{display:flex;gap:0;height:42%}.cBd{flex:0 0 52%}
+.cBx{flex:1;min-width:0;padding:30px 30px 10px 26px;display:flex;flex-direction:column;gap:8px}.cBx h3{font:600 32px/1.1 var(--display);margin:0;text-align:right}
+.cBx p{margin:0;font-size:12px;line-height:1.65;color:#4a525b;text-align:left;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.cBx dl{margin:4px 0 0;display:grid;gap:4px}.cBx dl div{display:flex;gap:10px;font-size:12px;border-top:1px solid rgba(29,35,41,.1);padding-top:4px}.cBx dt{color:#5d6670;width:70px;flex:none}.cBx dd{margin:0;text-align:right}
+.cBs{padding:22px 34px 8px}.cBs h4{margin:0 0 12px;font:500 12.5px var(--body);color:#5d6670}
+.cBr{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 22px;padding:16px 18px;background:#e8ecee;border-radius:8px}.cBb{display:flex;flex-direction:column;align-items:center;gap:5px}
+.cBf{box-shadow:0 0 0 1px rgba(29,35,41,.45),0 8px 16px -8px rgba(0,0,0,.5)}.cBi{display:block}
+.cBb b{font:600 13px var(--body)}.cBb small{font-size:10.5px;color:#5d6670}
+.cBtw{padding:16px 34px 0}.cBtb{width:100%;table-layout:fixed;border-collapse:collapse;font-size:11.5px}.cBtb th{font-weight:500;color:#5d6670;text-align:right;padding:6px 4px;border-bottom:1.5px solid #1d2329}
+.cBtb td{padding:6px 4px;border-bottom:1px solid rgba(29,35,41,.1);text-align:right}.cBtb td.cd{font-variant-numeric:tabular-nums;letter-spacing:.03em;color:#1f4e8c;font-weight:600}
+.cX{padding:34px 34px 16px}.cXh h2{font:600 30px/1.2 var(--display);margin:6px 0 0}.cXh small{color:#5d6670}
+.cXg{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,minmax(0,1fr));gap:16px 16px;margin-top:20px}
+.cXc{display:flex;flex-direction:column;min-height:0}.cXp{flex:1;min-height:0}.cXt{display:flex;align-items:baseline;gap:8px;margin-top:6px}.cXt b{font:300 18px var(--body);color:#9aa2a8}.cXt span{font:600 14px var(--body)}
+.cXc small{color:#5d6670;font-size:10.5px}`;document.head.appendChild(css)}
 {const css=document.createElement("style");css.textContent=`.tgrid.gv{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr))!important;gap:14px 10px;max-height:none}
 .tgrid.gv>button{display:block!important;text-align:start;background:none!important;border:0;padding:0;border-radius:0;aspect-ratio:auto!important;overflow:visible;color:inherit;font:inherit}
 .tgrid.gv>button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
@@ -1219,7 +1257,7 @@ function colPages(){const fams=[],by=new Map();
 .gmn i.on{border-color:var(--accent);background:var(--accent);opacity:1}.gmn b{font-weight:400;font-size:11.5px;color:var(--muted);margin-inline-start:5px}
 .tgrid.gv>button[aria-pressed=true] .gph{outline:3px solid var(--accent);outline-offset:2px}.tgrid.gv>button[aria-pressed=true] .gnm{color:var(--accent)}
 .tgrid.gv>button.raw .gph{display:flex;align-items:center;justify-content:center;font:500 13px var(--body);color:var(--muted);background:repeating-linear-gradient(0deg,var(--line) 0 1px,transparent 1px 8px),var(--accent-soft)}
-#pkGrid.gv{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important}#pkGrid.gv .gph img{aspect-ratio:auto!important;object-fit:cover!important;background:none!important}#pkGrid.gv>button[aria-pressed=true]{outline:none}#pkGrid.gv .ck{top:8px;left:8px;bottom:auto;right:auto;z-index:2}.tgrid.gv span.gph{padding:0;font:inherit;line-height:normal;direction:rtl;white-space:normal;color:inherit}.tgrid.gv span.gtag{font:10.5px/1.5 var(--body);padding:1px 7px;direction:rtl;color:#1d2329}.gpart,.gmn b{font-style:normal}.gpart{position:absolute;left:6px;bottom:6px;background:var(--accent);color:#fff;font-size:10.5px;padding:1px 7px;border-radius:999px}
+#pkGrid.gv{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important}#pkGrid.gv .gph img{aspect-ratio:auto!important;object-fit:cover!important;background:none!important}#pkGrid.gv>button[aria-pressed=true]{outline:none}#pkGrid.gv .ck{top:8px;left:8px;bottom:auto;right:auto;z-index:2}.tgrid.gv span.gph{padding:0;font:inherit;line-height:normal;direction:rtl;white-space:normal;color:inherit}.tgrid.gv span.gtag{font:10.5px/1.5 var(--body);padding:1px 7px;direction:rtl;color:#1d2329}.gpart,.gmn b{font-style:normal}.tgrid.gv span.gdet{position:absolute;left:6px;bottom:6px;z-index:2;background:rgba(20,26,34,.72);color:#fff;font:500 11px/1.6 var(--body);padding:1px 8px;border-radius:999px;direction:rtl}#pkGrid.gv .gpart{bottom:30px}.gpart{position:absolute;left:6px;bottom:6px;background:var(--accent);color:#fff;font-size:10.5px;padding:1px 7px;border-radius:999px}
 .colp,.colx{background:#fbfaf7;color:#1d2329;box-sizing:border-box}
 .colp{display:flex;flex-direction:column;height:100%}
 .cph{position:relative;flex:0 0 44%;background-size:cover;background-position:center}
@@ -1238,6 +1276,69 @@ function colPages(){const fams=[],by=new Map();
 .cxc{display:flex;flex-direction:column;min-height:0}.cxp{flex:1;min-height:0;border-radius:6px;background-size:cover;background-position:center;position:relative}
 .cxp b{position:absolute;top:8px;right:8px;background:#fbfaf7;color:#1d2329;font:600 11px var(--body);padding:1px 8px;border-radius:999px}
 .cxn{font:500 15px var(--body);margin-top:5px;text-align:right}.cxc small{color:#5d6670;font-size:11px}`;document.head.appendChild(css)}
+
+/* ---------- design viewer: full-screen board like the collections page ---------- */
+let CV=null;
+const cvEl=document.createElement("div");cvEl.id="cvDlg";cvEl.hidden=true;cvEl.setAttribute("role","dialog");cvEl.setAttribute("aria-modal","true");cvEl.setAttribute("aria-label","تفاصيل التصميم");
+cvEl.innerHTML=`<div class="cvw"><div class="cvst"><button type="button" class="cvb cvx2" data-cv="x" aria-label="إغلاق">×</button><div class="cvbig"><img id="cvImg" alt=""></div><div class="cvv" id="cvViews"></div></div><div class="cvsd" id="cvSide"></div></div>`;
+document.body.appendChild(cvEl);
+{const css=document.createElement("style");css.textContent=`#cvDlg{position:fixed;inset:0;z-index:90;background:var(--solid);color:var(--fg)}#cvDlg[hidden]{display:none}
+.cvw{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);height:100%}
+.cvst{position:relative;background:#111;display:flex;flex-direction:column;min-height:0}.cvbig{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;cursor:zoom-in}.cvbig img{max-width:100%;max-height:100%;object-fit:contain}
+.cvv{display:flex;gap:8px;padding:10px;overflow-x:auto}.cvv button{flex:none;position:relative;width:86px;height:62px;padding:0;border:2px solid transparent;border-radius:5px;overflow:hidden;background:none;cursor:pointer}
+.cvv button img{width:100%;height:100%;object-fit:cover;display:block}.cvv button span{position:absolute;inset:auto 0 0 0;font:500 10.5px var(--body);color:#fff;background:rgba(0,0,0,.6);padding:1px 3px;text-align:center}.cvv button[aria-pressed=true]{border-color:#fff}
+.cvsd{overflow-y:auto;padding:22px clamp(18px,3vw,40px) 40px}.cvnav{display:flex;gap:8px;justify-content:flex-start;margin-bottom:6px}
+.cvb{min-width:44px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--solid);color:var(--fg);font-size:18px;cursor:pointer;padding:0 14px}
+.cvx2{position:absolute;top:10px;left:10px;z-index:2;display:none}
+.cvk{color:var(--muted);font-size:13.5px}.cvsd h2{font:600 clamp(30px,3.4vw,44px)/1.1 var(--display);margin:4px 0 10px;text-align:right}
+.cvsd p.cvd{margin:0 0 16px;font-size:14px;line-height:1.65;color:var(--muted)}
+.cvsd h4{font:500 13px var(--body);color:var(--muted);margin:18px 0 8px}
+.cvsz{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px 18px;padding:14px;background:color-mix(in srgb,var(--sky) 70%,var(--solid));border:1px solid var(--line);border-radius:10px}
+.cvsz button{border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;color:inherit;font:inherit}
+.cvsz button i{display:block;background-size:cover;background-position:center;box-shadow:0 1px 0 rgba(0,0,0,.2),0 6px 14px -6px rgba(0,0,0,.55);outline:1px solid rgba(29,35,41,.4);transition:transform .2s}
+.cvsz button:hover i{transform:translateY(-2px)}.cvsz button span{font-size:12.5px;white-space:nowrap}.cvsz button small{font-size:10.5px;color:var(--muted)}
+.cvsz button[aria-pressed=true] i{outline:2px solid var(--accent);outline-offset:3px}.cvsz button[aria-pressed=true] span{color:var(--accent);font-weight:700}
+.cvsc{font-size:12px;color:var(--muted);margin-top:6px}
+.cvt{width:100%;border-collapse:collapse;font-size:14px}.cvt th,.cvt td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}.cvt th{font-weight:400;color:var(--muted);width:36%}
+.cvt .cd{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.cvact{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.cvact .btn{min-height:44px}.cvact a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.cvnote{font-size:12.5px;color:var(--muted);margin-top:8px}
+@media(max-width:860px){.cvw{display:block;overflow-y:auto;height:100%}.cvbig{height:52vh;flex:none}.cvsd{overflow:visible}.cvx2{display:block}}`;document.head.appendChild(css)}
+function cvOpen(t,o){const f=famOf(t);if(!f)return false;CV={f,code:t.code,v:0,o:o||{}};cvRender();cvEl.hidden=false;cvEl.querySelector(".cvw").scrollTop=0;document.getElementById("cvSide").scrollTop=0;try{track("تفاصيل تصميم: "+f.n)}catch(e){}return true}
+function cvClose(){cvEl.hidden=true;CV=null}
+function cvRender(){const {f,o}=CV,P=f.l==="Porcelain";let row=f.it.find(r=>r[0]===CV.code)||f.it[0];CV.code=row[0];
+  const t=TILES.find(x=>x.code===row[0]),z=o.z,ok=t&&(!z||zoneOk(t,z));
+  const m=P?f.im[row[0]]||{}:null;
+  const V=(P?[["الغرفة",m.r],["عن قرب",m.d],["وجه البلاطة",m.f]]:[["الغرفة",f.r],["عن قرب",f.d],...(f.sw||[]).map((x,i)=>["البلاطة "+(i+1),x])]).filter(v=>v[1]);
+  if(CV.v>=V.length)CV.v=0;const img=document.getElementById("cvImg");img.src=NC(V[CV.v]?V[CV.v][1]:"");img.alt=f.n+" – "+(V[CV.v]?V[CV.v][0]:"");
+  document.getElementById("cvViews").innerHTML=V.map((v,i)=>`<button type="button" data-cvv="${i}" aria-pressed="${i===CV.v}"><img alt="" src="${NC(v[1])}"><span>${v[0]}</span></button>`).join("");
+  const mx=Math.max(...f.it.map(r=>Math.max(+r[1],+r[2])),1),K=150/mx;
+  const face=(r,i)=>NC(P?((f.im[r[0]]||{}).f||(f.im[r[0]]||{}).d):((f.sw||[])[i]||(f.sw||[])[0]||f.d));
+  const nsz=new Set(f.it.map(r=>`${+r[1]}×${+r[2]}`)).size;
+  const x=(f.x||{})[row[0]]||[],thk=t?t.t:x[0];
+  const L=o.list||[],li=L.findIndex(q=>famOf(q)===f);
+  const inSite=TILES.some(q=>q.code===row[0]);
+  document.getElementById("cvSide").innerHTML=`<div class="cvnav">${L.length>1?`<button type="button" class="cvb" data-cv="prev" aria-label="التصميم السابق">›</button><button type="button" class="cvb" data-cv="next" aria-label="التصميم التالي">‹</button>`:""}<button type="button" class="cvb" data-cv="x" aria-label="إغلاق">×</button></div>
+   <div class="cvk">${P?"بورسلان":"سيراميك"} · ${LKA[f.k]||f.k}${f.tn?` · ${TNA[f.tn]||f.tn}`:""}${li>=0&&L.length>1?` · ${li+1} من ${L.length}`:""}</div><h2 dir="ltr">${esc(f.n)}</h2>${f.ds?`<p class="cvd" dir="ltr" style="text-align:left">${esc(f.ds)}</p>`:""}
+   <h4>${f.it.length>1?(nsz>1?`متوفر بـ ${nsz} مقاسات، اختر واحد`:`${f.it.length} أصناف بنفس المقاس، اختر واحد`):"المقاس"}</h4>
+   <div class="cvsz">${f.it.map((r,i)=>{const w=Math.min(+r[1],+r[2]),h=Math.max(+r[1],+r[2]);return `<button type="button" data-cvs="${r[0]}" aria-pressed="${r[0]===row[0]}" title="${r[0]}"><i style="width:${Math.max(10,w*K)}px;height:${Math.max(10,h*K)}px;background-image:url('${face(r,i)}')"></i><span><bdi dir="ltr">${+r[1]}×${+r[2]}</bdi></span>${r[3]?`<small>${TYA[r[3]]||esc(r[3])}</small>`:""}</button>`}).join("")}</div><div class="cvsc">مرسومة بنفس النسبة ومعبّأة بوجه البلاطة.</div>
+   <h4>الصنف المختار</h4><table class="cvt"><tr><th>الكود</th><td class="cd">${row[0]}</td></tr><tr><th>المقاس</th><td><bdi dir="ltr">${+row[1]}×${+row[2]}</bdi> سم${thk?` · سماكة <bdi dir="ltr">${thk}</bdi> سم`:""}</td></tr>
+   ${row[4]?`<tr><th>السطح</th><td dir="ltr" style="text-align:right">${esc(row[4])}</td></tr>`:""}${row[3]?`<tr><th>النوع</th><td>${TYA[row[3]]||esc(row[3])}</td></tr>`:""}${(x[1]||f.ap)?`<tr><th>الاستخدام</th><td dir="ltr" style="text-align:right">${esc(x[1]||f.ap)}</td></tr>`:""}
+   ${P?`<tr><th>الحواف</th><td>مشطوفة (Rectified)</td></tr>`:""}${x[2]?`<tr><th>عدد الوجوه</th><td>${esc(x[2])}</td></tr>`:""}</table>
+   <div class="cvact">${z?(ok?`<button type="button" class="btn" data-cv="apply">${tileSel[z]===t?"مركّب على البيت ✓ · شوفه":"طبّق على البيت"}</button>`:`<span class="cvnote">${inSite?"هذا المقاس ما يناسب هذا المكان، اختر مقاس ثاني.":"هذا الصنف غير مضاف بالموقع بعد."}</span>`):""}
+   ${o.pick&&t?`<button type="button" class="btn${o.pick.has(t.code)?"":" ghost"}" data-cv="pick">${o.pick.has(t.code)?"✓ بالكتالوج":"أضف للكتالوج"}</button>`:""}
+   <button type="button" class="btn ghost" data-cv="copy">نسخ الكود</button><a class="btn ghost" href="collections.html#${f.id||""}" target="_blank" rel="noopener">صفحة المجموعات ↗</a></div>`;
+}
+cvEl.addEventListener("click",async e=>{if(!CV)return;const b=e.target.closest("button");if(!b){if(e.target.closest(".cvbig")){const i=document.getElementById("cvImg");zoom(i.src,CV.f.n)}return}
+  if(b.dataset.cvv!=null){CV.v=+b.dataset.cvv;cvRender();return}
+  if(b.dataset.cvs){CV.code=b.dataset.cvs;cvRender();return}
+  const a=b.dataset.cv,t=TILES.find(x=>x.code===CV.code),o=CV.o;
+  if(a==="x")cvClose();
+  else if(a==="prev"||a==="next"){const L=o.list,li=L.findIndex(q=>famOf(q)===CV.f);const q=L[(li+(a==="next"?1:-1)+L.length)%L.length];if(q){if(famOf(q)){CV.f=famOf(q);CV.code=q.code;CV.v=0;cvRender();document.getElementById("cvSide").scrollTop=0}}}
+  else if(a==="apply"&&t){const z=o.z,s=zstate(z);cvClose();if(tileSel[z]!==t){s.boxes=null;if(s.size&&s.size!==sizeKey(t))s.size=null;if(s.th&&s.th!==t.t)s.th=null;await applyTile(z,t)}}
+  else if(a==="pick"&&t){o.pick.toggle(t.code);cvRender()}
+  else if(a==="copy"){try{await navigator.clipboard.writeText(CV.code);say("تم نسخ الكود "+CV.code)}catch(err){say(CV.code)}}});
+addEventListener("keydown",e=>{if(!CV||cvEl.hidden)return;if(e.key==="Escape"){cvClose();e.stopPropagation()}});
 
 let tileHost=null,tileZone=null;
 function refreshTilePanel(){if(tileHost&&tileZone)renderTiles(tileHost,tileZone)}
@@ -1262,7 +1363,7 @@ function renderTiles(host,z){tileHost=host;tileZone=z;
   host.querySelectorAll("[data-size]").forEach(b=>b.onclick=()=>{s.size=b.dataset.size==="الكل"?null:b.dataset.size;renderTiles(host,z)});
   host.querySelectorAll("[data-th]").forEach(b=>b.onclick=()=>{s.th=b.dataset.th==="الكل"?null:b.dataset.th;renderTiles(host,z)});
   host.querySelectorAll("[data-col]").forEach(b=>b.onclick=()=>{s.col=b.dataset.col==="1";renderTiles(host,z)});
-  host.querySelectorAll(".tgrid button").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;s.boxes=null;applyTile(z,i<0?null:shown[i])});
+  host.querySelectorAll(".tgrid button").forEach(b=>b.onclick=()=>{const i=+b.dataset.i,t=i<0?null:shown[i];if(t&&COL&&cvOpen(t,{z,list:shown.filter(q=>famOf(q))}))return;s.boxes=null;applyTile(z,t)});
   const sp=host.querySelector("#tspec");
   if(!cur){sp.innerHTML=`<p>اختر المقاس والسماكة ثم التصميم، ويتركب على ${TZ[z].label} مباشرة.</p>`;return}
   const had=inCart(cur.code);
@@ -1693,8 +1794,8 @@ async function renderPagesPdf(){
     for(let i=0;i<pages.length;i++){
       const el=document.createElement("div");el.className="page export"+(pages[i].startsWith('<div class="body"')||(pages[i].startsWith('<div class="sheetp"')||pages[i].startsWith('<div class="prodp"'))?" full":"");el.innerHTML=wrapPage(pages[i]);
       stage.innerHTML="";stage.appendChild(el);await resolveImgs(el);if(document.fonts&&document.fonts.ready)await document.fonts.ready;
-      const cv=await window.html2canvas(el,{scale:2,backgroundColor:"#fbfaf7",logging:false});
-      if(i)pdf.addPage();pdf.addImage(cv.toDataURL("image/jpeg",.9),"JPEG",0,0,210,297)}
+      const cv=await window.html2canvas(el,{scale:window._colMode?3:2,backgroundColor:"#fbfaf7",logging:false});
+      if(i)pdf.addPage();pdf.addImage(cv.toDataURL("image/jpeg",window._colMode?.94:.9),"JPEG",0,0,210,297);if(window._colMode)await photoLayer(pdf,el)}
     return pdf}finally{stage.remove()}}
 /* company documents served next to the page (docs/), merged after the catalog with pdf-lib */
 const FIN=["docs/financials_2025.pdf","docs/financials_2024.pdf","docs/financials_2023.pdf"];
@@ -1791,9 +1892,9 @@ function render(){
   const C=[];if(gv&&!size&&cat!=="fac"){const m=new Map();L.forEach(i=>{const c=COL.c[i.key];if(!c){C.push([i]);return}if(!m.has(c[0])){m.set(c[0],C.length);C.push([])}C[m.get(c[0])].push(i)})}else L.forEach(i=>C.push([i]));
   const rep=G=>G.reduce((a,b)=>area(b.tile)>area(a.tile)?b:a),on=G=>G.every(i=>sel.has(i.key));
   const inner=G=>{const i=G.length>1?rep(G):G[0],k=G.filter(x=>sel.has(x.key)).length;if(!gv)return `<img alt="" src="${i.img}">${i.size?`<em class="tsz" dir="ltr">${i.size}</em>`:""}<i class="ck">✓</i><span>${esc(i.name)}</span>`;
-    return famCard(i.tile,null,G.length===1&&!!size,k&&k<G.length?`<em class="gpart">${k} من ${G.length}</em>`:G.length>1&&k===G.length?`<em class="gpart">كل المقاسات · ${G.length}</em>`:"")+`<i class="ck">✓</i>`};
+    return famCard(i.tile,null,G.length===1&&!!size,k&&k<G.length?`<em class="gpart">${k} من ${G.length}</em>`:G.length>1&&k===G.length?`<em class="gpart">كل المقاسات · ${G.length}</em>`:"")+`<i class="ck">✓</i>`+(famOf(i.tile)?`<span class="gdet" data-det="1" role="button" aria-label="تفاصيل التصميم">تفاصيل ⤢</span>`:"")};
   g.innerHTML=C.map((G,n)=>`<button type="button" data-n="${n}" aria-pressed="${on(G)}" title="${esc(G[0].name)}${G.length>1?` · ${G.length} مقاسات`:""}">${inner(G)}</button>`).join("");
-  g.querySelectorAll("button").forEach(b=>b.onclick=()=>{const G=C[+b.dataset.n],all=on(G);G.forEach(i=>all?sel.delete(i.key):sel.set(i.key,i));b.setAttribute("aria-pressed",String(on(G)));b.innerHTML=inner(G);count()});
+  g.querySelectorAll("button").forEach(b=>b.onclick=ev=>{const G=C[+b.dataset.n];if(ev.target.closest("[data-det]")){const i=G.length>1?rep(G):G[0];cvOpen(i.tile,{list:C.map(H=>(H.length>1?rep(H):H[0]).tile).filter(q=>famOf(q)),pick:{has:k=>sel.has(k),toggle:k=>{const it=items().find(x=>x.key===k);if(!it)return;if(sel.has(k))sel.delete(k);else sel.set(k,it);render()}}});return}const all=on(G);G.forEach(i=>all?sel.delete(i.key):sel.set(i.key,i));b.setAttribute("aria-pressed",String(on(G)));b.innerHTML=inner(G);count()});
   document.getElementById("pkAll").onclick=()=>{const all=L.every(i=>sel.has(i.key));L.forEach(i=>all?sel.delete(i.key):sel.set(i.key,i));render()};
   document.getElementById("pkCount").textContent=gv&&C.length!==L.length?`${C.length} تصميم · ${L.length} منتج · اختيار التصميم يحدد كل مقاساته`:`${L.length} منتج`;count()}
 function count(){document.getElementById("pkSel").textContent=sel.size?`محدد ${sel.size} منتج`:size?"بدون منتجات: تقدر تصدّر داتا شيت المقاس "+size+" أو ملفات الشركة":"بدون منتجات: تقدر تصدّر Pre-Qualification أو الملف التعريفي، أو اختر مقاس لتصدير الداتا شيت";document.getElementById("pkGo").textContent=sel.size?"صدّر الكتالوج":size?"تصدير الداتا شيت / ملفات الشركة":"تصدير ملفات الشركة"}
