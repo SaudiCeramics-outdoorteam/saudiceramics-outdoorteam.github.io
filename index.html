@@ -1800,7 +1800,7 @@ async function renderPagesPdf(){
     return pdf}finally{stage.remove()}}
 /* company documents served next to the page (docs/), merged after the catalog with pdf-lib */
 const FIN=["docs/financials_2025.pdf","docs/financials_2024.pdf","docs/financials_2023.pdf"];
-const DOCS={pq:{ar:"docs/prequalification_ar.pdf",en:"docs/prequalification_en.pdf"},profile:{ar:"docs/profile_ar.pdf",en:"docs/profile_en.pdf"}};
+const DOCS={pq:{ar:"docs/prequalification_ar.pdf?v=2",en:"docs/prequalification_en.pdf?v=2"},profile:{ar:"docs/profile_ar.pdf",en:"docs/profile_en.pdf"}};
 let pdfLibP=null;const loadPdfLib=()=>pdfLibP||(pdfLibP=new Promise((ok,no)=>{if(window.PDFLib)return ok(window.PDFLib);const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js";sc.onload=()=>ok(window.PDFLib);sc.onerror=no;document.head.appendChild(sc)}));
 async function mergePdfs(parts){const L=await loadPdfLib(),out=await L.PDFDocument.create();
   for(const bytes of parts){const d=await L.PDFDocument.load(bytes,{ignoreEncryption:true});(await out.copyPages(d,d.getPageIndices())).forEach(pg=>out.addPage(pg))}
