@@ -1308,7 +1308,7 @@ function cvRender(){const {f,o}=CV,P=f.l==="Porcelain";let row=f.it.find(r=>r[0]
   const t=TILES.find(x=>x.code===row[0]),z=o.z,ok=t&&(!z||zoneOk(t,z));
   const m=P?f.im[row[0]]||{}:null;
   const V=(P?[["الغرفة",m.r],["عن قرب",m.d],["وجه البلاطة",m.f]]:[["الغرفة",f.r],["عن قرب",f.d],...(f.sw||[]).map((x,i)=>["البلاطة "+(i+1),x])]).filter(v=>v[1]);
-  if(CV.v>=V.length)CV.v=0;const img=document.getElementById("cvImg");img.src=NC(V[CV.v]?V[CV.v][1]:"");img.alt=f.n+" – "+(V[CV.v]?V[CV.v][0]:"");
+  if(CV.v>=V.length)CV.v=0;const img=document.getElementById("cvImg");img.src=NC(V[CV.v]?V[CV.v][1]:"");img.alt=f.n+" – "+(V[CV.v]?V[CV.v][0]:"");{const isF=P&&V[CV.v]&&V[CV.v][0]==="وجه البلاطة",w=Math.min(+row[1],+row[2]),h=Math.max(+row[1],+row[2]);img.style.cssText=isF?`aspect-ratio:${w}/${h};height:92%;width:auto;max-width:96%;object-fit:cover;box-shadow:0 10px 30px rgba(0,0,0,.5)`:""}
   document.getElementById("cvViews").innerHTML=V.map((v,i)=>`<button type="button" data-cvv="${i}" aria-pressed="${i===CV.v}"><img alt="" src="${NC(v[1])}"><span>${v[0]}</span></button>`).join("");
   const mx=Math.max(...f.it.map(r=>Math.max(+r[1],+r[2])),1),K=150/mx;
   const face=(r,i)=>NC(P?((f.im[r[0]]||{}).f||(f.im[r[0]]||{}).d):((f.sw||[])[i]||(f.sw||[])[0]||f.d));

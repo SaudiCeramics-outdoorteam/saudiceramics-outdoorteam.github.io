@@ -197,7 +197,7 @@ function views(){
  if(f.line==='Porcelain'&&a.face)v.push(['face','وجه البلاطة',a.face]);
  if(f.line==='Ceramic')(f.sw||[]).forEach((s,i)=>v.push(['sw'+i,'البلاطة '+(i+1),s]));
  if(!v.some(x=>x[0]===view))view=v[0]?.[0];
- const c=v.find(x=>x[0]===view);$('#bigimg').src=c?I(c[2]):'';$('#bigimg').alt=f.name+' – '+(c?c[1]:'');
+ const c=v.find(x=>x[0]===view);$('#bigimg').src=c?I(c[2]):'';{const bi=$('#bigimg'),it0=f.line==='Porcelain'?f.items[sel]:null;if(c&&c[0]==='face'&&it0&&it0.size){const w=Math.min(+it0.size[0],+it0.size[1]),h=Math.max(+it0.size[0],+it0.size[1]);bi.style.cssText=`aspect-ratio:${w}/${h};height:92%;width:auto;max-width:96%;object-fit:cover;box-shadow:0 10px 30px #0008`}else bi.style.cssText=''}$('#bigimg').alt=f.name+' – '+(c?c[1]:'');
  $('#views').innerHTML=v.map(x=>`<button data-view="${x[0]}" aria-pressed="${x[0]===view}"><img src="${I(x[2])}" alt=""><span>${x[1]}</span></button>`).join('');
 }
 function side(){
