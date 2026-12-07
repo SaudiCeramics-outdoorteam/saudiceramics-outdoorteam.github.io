@@ -2434,11 +2434,7 @@ function hdShot(){const W=DESK?3840:2048,c=renderer.domElement,asp=c.clientWidth
   selected=sel;hovered=hov;try{paint()}catch(e){}
   sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}
   renderer.setPixelRatio(pr);resize();return o.toDataURL("image/jpeg",.93)}
-{const b=document.createElement("button");b.type="button";b.className="homebtn stchip";b.id="hdBtn";b.textContent="📷 صورة HD";b.title="احفظ صورة عالية الدقة للمنظر الحالي";
-  b.style.cssText="right:auto;left:12px;top:auto;bottom:52px";
-  b.onclick=()=>{try{track("صورة HD")}catch(e){}b.disabled=true;b.textContent="⏳ جاري التصوير…";
-    setTimeout(()=>{try{const u=hdShot(),a=document.createElement("a");a.href=u;a.download="الخزف-السعودي-تصميمي.jpg";document.body.appendChild(a);a.click();a.remove();try{say("تم حفظ الصورة بدقة عالية")}catch(e){}}catch(e){try{say("ما قدرنا نصوّر، جرّب مرة ثانية")}catch(_){}}b.disabled=false;b.textContent="📷 صورة HD"},60)};
-  document.querySelector(".stagewrap").appendChild(b)}
+
 window.__rv={applyTile,TILES:()=>TILES,select,camera,controls,setFinished,zoneList:Object.keys(TZ),renderer,scene,hdShot};
 }
 
@@ -2888,7 +2884,7 @@ window.setLang=set;
 </script>
 <script>/* layout v3: gather the stage tool chips into one bar */
 (function(){function go(){var w=document.querySelector(".stagewrap");if(!w||w.querySelector(".tools"))return;var t=document.createElement("div");t.className="tools";
-["aiBtn","srchBtn","scChip","favBtn","shareBtn","finBtn","pickBtn","hdBtn","ptBtn"].forEach(function(id){var b=document.getElementById(id);if(b&&b.parentNode===w)t.appendChild(b)});
+["aiBtn","srchBtn","scChip","favBtn","shareBtn","finBtn","pickBtn","ptBtn"].forEach(function(id){var b=document.getElementById(id);if(b&&b.parentNode===w)t.appendChild(b)});
 if(t.children.length)w.appendChild(t)}
 if(document.readyState==="complete")setTimeout(go,0);else window.addEventListener("load",function(){setTimeout(go,0)})})();</script>
 </body></html>
