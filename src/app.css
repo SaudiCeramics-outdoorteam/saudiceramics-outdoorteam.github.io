@@ -172,3 +172,5 @@ body.en #sh,body.en #bn,body.en .scrim{direction:ltr}body.en .pc .tx small,body.
 .dtm{position:relative}.dtm .zl{position:absolute;bottom:10px;left:10px;background:rgba(29,35,41,.82);color:#fff;font:600 13px var(--body);border-radius:999px;padding:6px 13px;display:flex;gap:6px;align-items:center}.dtm .zl svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 
 .pc .mz{display:flex;flex-wrap:wrap;gap:2px 5px;align-items:center;font:600 12px var(--body);color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:4px 7px;margin:4px 0;line-height:1.5}.pc .mz svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;flex:none}.pc .mz bdi{white-space:normal}
+
+#lightbox img[src*="/e2_"],#lightbox img[src*="/hq_"]{width:auto!important;height:auto!important;max-width:min(92vw,640px)!important}

@@ -108,9 +108,9 @@ function done(L,nm){if(!Array.isArray(L))L=[[L,nm]];const s=sheet("dnS",false,L.
 /* ---------- product details ---------- */
 let hdP=null;
 /* the tile on its own: best local file, and the shop's 1000 px photo where there is one */
-let FC={};fetch("data/faces.json?v=5").then(r=>r.json()).then(o=>{FC=o;if(view==="products"&&faceV&&$("pg"))vProducts.draw()}).catch(()=>{});
+let FC={};fetch("data/faces.json?v=6").then(r=>r.json()).then(o=>{FC=o;if(view==="products"&&faceV&&$("pg"))vProducts.draw()}).catch(()=>{});
 let faceV=LS.get("scc-face",0);
-const faceU=t=>FC[t.code]?NC(FC[t.code]):t.thumb;window.__faceU=faceU;const facRoom=t=>`data/nc/${t.code}_room.jpg`;window.__facRoom=facRoom;
+const FAL={"110101625900916":4,"110101635900916":4,"110101620700904":4,"110159455900916":12,"110159465900916":12,"110159535900916":12,"110159545900916":12,"110159475900916":12,"110159485900916":12,"110159452501016":12,"110159532501016":12,"110159472501016":12};const faceU=t=>FC[t.code]?NC(FC[t.code]):t.thumb;window.__faceU=faceU;const facRoom=t=>`data/nc/${t.code}_room.jpg`;window.__facRoom=facRoom;
 async function faceHd(t){const m=await (hdP=hdP||fetch("data/shop.json?v=2").then(r=>r.json()).catch(()=>({})));if(m[t.code]==null)return"";const h=new Image(),u=`https://shop.saudiceramics.com/media/catalog/product/${t.code[0]}/${t.code[1]}/${t.code}${m[t.code]}.jpg`;return new Promise(r=>{h.onload=()=>r(h.naturalWidth>500?u:"");h.onerror=()=>r("");h.src=u})}
 async function detail(x){const it=mkItem(x),t=it.tile,s=sheet("dtS",true,"تفاصيل المنتج"),k=key(x);try{track("تفاصيل منتج: "+it.code)}catch(e){}
   const rows=(t?tileSpec(t):[].concat(it.spec||[],it.full||[])).filter(r=>r&&r[1]!=null&&r[1]!==""&&r[1]!=="-"&&r[1]!=="—");
@@ -126,7 +126,7 @@ async function detail(x){const it=mkItem(x),t=it.tile,s=sheet("dtS",true,"تفا
   $("dtC").onclick=()=>{const c=String(it.code);(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>say("انتسخ الكود"),()=>say(c))};
   s.bd.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{const y=byCode(b.dataset.c);if(y)detail(y)});
   if($("dtS").hidden)s.open();else s.bd.scrollTop=0;
-  await enrich(it);if(!s.bd.querySelector("#dtG"))return;const P=t?colImgs(t):[],G=t?[["بالمكان",(P[0]||[])[1]||(t.src==="fac"?facRoom(t):it.photo)||it.thumb,"cv"],["البلاطة",faceU(t),"fce"],...(P[1]&&P[1][0]==="عن قرب"?[["عن قرب",P[1][1],"cv"]]:[])]:[["",it.photo||it.thumb,""]];
+  await enrich(it);if(!s.bd.querySelector("#dtG"))return;const P=t?colImgs(t):[],G=t?[["بالمكان",(P[0]||[])[1]||(t.src==="fac"?facRoom(t):it.photo)||it.thumb,"cv"],["البلاطة",faceU(t),"fce"],...(P[1]&&P[1][0]==="عن قرب"?[["عن قرب",P[1][1],"cv"]]:[]),...(FAL[t.code]?[["كل الأوجه",`data/nc/pa_${t.code}.jpg`,"fce"]]:[])]:[["",it.photo||it.thumb,""]];
   const g=$("dtG");g.className="dtg";let cur=t&&faceV?1:0;
   const pic=()=>{const[,u,c]=G[cur];g.innerHTML=`<button type="button" class="dtm ${c}" aria-label="تكبير الصورة"><img alt="${esc(it.name)}" src="${u}"><span class="zl">${ic("search")||""}كبّر الصورة</span></button>${G.length>1?`<div class="dth">${G.map(([l,v,c2],i)=>`<button type="button" data-p="${i}" aria-pressed="${i===cur}"><i class="${c2}"><img alt="" src="${v}"></i><span>${l}</span></button>`).join("")}</div>`:""}`;
     {const im=g.querySelector(".dtm.fce img");if(im){const fit=()=>{const m=Math.max(im.naturalWidth,im.naturalHeight);im.style.maxWidth=im.style.maxHeight=m<600?Math.round(m*.8)+"px":""};im.complete&&im.naturalWidth?fit():im.onload=fit}}g.querySelector(".dtm").onclick=()=>zoom(G[cur][1],it.name);g.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{cur=+b.dataset.p;pic()})};pic();
@@ -194,7 +194,7 @@ const thOk=x=>{const T=st.f.th||[];if(x.k!=="tile")return true;const z=tSz(x.o),
 const filt=(L,skip)=>{if(nrm(st.q))return L;const D=FD();return L.filter(x=>D.every(([k,,g])=>k===skip||!st.f[k]||!st.f[k].length||(k==="th"?thOk(x):g(x).some(v=>st.f[k].includes(v)))))};
 function cardSrc(x){if(x.k!=="tile")return[x.k==="cat"?(x.o.photo||x.o.img):x.k==="stairs"?x.o.photo:x.o.photo||x.o.img,""];const t=x.o,f=famOf(t);
   if(f){const p=f.l==="Porcelain",m=p?f.im[t.code]||{}:null;const face=p?m.f:(f.fc||{})[t.code];return[NC(p?(m.t||f.t||m.r):(f.t||f.r)),(FC[t.code]||"").startsWith("hf_")?t.thumb:face?NC(face):t.thumb]}
-  if(t.src==="fac")return[facRoom(t),faceU(t)];return[`data/th/${t.tpf||t.src+"_"+t.page}.jpg?v=3`,t.tpf?"":t.thumb]}
+  if(t.src==="fac")return[facRoom(t),faceU(t)];return[`data/th/${t.tpf||t.src+"_"+t.page}.jpg?v=4`,t.tpf?"":t.thumb]}
 function paintCard(c,on){c.classList.toggle("on",on);const b=c.querySelector(".ad");b.innerHTML=`<i class="cb">${on?ic("check"):""}</i><span>${on?"محدد":"حدد"}</span>`;b.setAttribute("aria-pressed",String(on))}
 function mkCard(x){const k=key(x),t=x.k==="tile"?x.o:null,V=t&&faceV,[a,b]=V?[faceU(t),""]:cardSrc(x),c=mk("div","pc"+(V?" tv":"")+(t?" tile":"")+(t&&t.tpf&&!famOf(t)?" bk":""));c.dataset.k=k;const mz=t?[...new Set(sibs(t).map(q=>tSz(q)))]:[];
   const r=t?Math.max(+t.w,+t.h)/Math.min(+t.w,+t.h):1;
