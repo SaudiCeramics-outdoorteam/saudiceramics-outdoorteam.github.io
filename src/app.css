@@ -146,5 +146,5 @@ body.en #sh,body.en #bn,body.en .scrim{direction:ltr}body.en .pc .tx small,body.
 @media (min-width:1000px){.gg{grid-template-columns:repeat(5,minmax(0,1fr))}.gg .gc,.gg .gc:first-child{aspect-ratio:.95}.home.sm{grid-template-columns:repeat(5,minmax(0,1fr))}.home.sm .hc{padding:16px;min-height:140px}.top2 .hc{min-height:112px!important;flex-direction:row!important;align-items:center!important}}
 @media (min-width:700px) and (max-width:999px){.home.sm .hc{flex-direction:column;align-items:flex-start}.home.sm .hc:last-child:nth-child(even){grid-column:auto}}
 .top2 .hc:last-child{grid-column:auto!important}
-@media (max-width:999px){.top2 .hc{flex-direction:column!important;align-items:flex-start!important}}
+@media (max-width:999px){.home.top2 .hc.hc:nth-child(n){flex-direction:column!important;align-items:flex-start!important;grid-column:auto!important}}
 .pc .pca button{font-size:12.5px;gap:4px}body.en .pc .pca .dl svg{display:none}
