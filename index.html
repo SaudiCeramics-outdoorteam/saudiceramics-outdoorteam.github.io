@@ -1072,7 +1072,7 @@ function setBathMode(on){
 /* ---------- tile catalog: classify by zone, pick size + thickness, apply to the 3D model ---------- */
 let TILES=[];const chunkCache={};
 const getChunk=n=>chunkCache[n]||(chunkCache[n]=fetch("data/"+n+".json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}));
-fetch("data/tiles.json?v=2").then(r=>r.json()).then(d=>{TILES=d;if(COL)TILES.forEach(colName);
+fetch("data/tiles.json?v=4").then(r=>r.json()).then(d=>{TILES=d;if(COL)TILES.forEach(colName);
   PRODUCTS.forEach(p=>TILES.unshift({code:p.code,src:"fac",name:p.name,cat:"بورسلان",w:60,h:120,t:"2.0",finish:"Matt",faces:String(p.faces),app:"Facade",zones:["facade"],
     pack:{pcs:"1",sqm:"0.72",kg:"35.28",bpp:"32",sqmp:"23.04",kgp:"1,148.96"},thumb:p.thumb,_p:p}));
   if(TZ[selected]||selected==="bath")refreshTilePanel()}).catch(()=>{});
@@ -1126,7 +1126,7 @@ function tileSpec(t){const p=t.pack||{},num=v=>String(v||"").replace(/,/g,"");re
 /* official datasheets supplied by Saudi Ceramics, keyed by type|size|thickness (one sheet covers every design of that spec) */
 const dsKey=t=>`${t.src==="fac"?"por":t.src}|${Math.min(+t.w,+t.h)}x${Math.max(+t.w,+t.h)}|${(+t.t).toFixed(1)}`;
 async function officialDS(t){try{const d=await getChunk("ds_0");return d[dsKey(t)]||null}catch(e){return null}}
-const tpURL=t=>`data/tp/${t.tpf||t.src+"_"+t.page}.jpg`;
+const tpURL=t=>`data/tp/${t.tpf||t.src+"_"+t.page}.jpg${/^t_1101\d{5}0700904$/.test(t.tpf||"")?"?v=2":""}`;
 const tSize=t=>`${+t.w}×${+t.h}`,tSizeFull=t=>`المقاس ${+t.w}×${+t.h} سم · السماكة ${t.t} سم`;
 async function pageImg(t){if(t.src==="fac")return{sheet:SHEETS["t"+t.code],photo:t._p.photo};
   if(!t._photo&&t.tp)t._photo=tpURL(t);
@@ -1136,7 +1136,7 @@ async function pageImg(t){if(t.src==="fac")return{sheet:SHEETS["t"+t.code],photo
 /* ---------- collections from the 2026 catalogues: one design in several sizes, new room / close-up / face photos ---------- */
 let COL=null,pcol=false;
 const colName=t=>{const c=COL&&COL.c[t.code];if(c&&/^Ceramic (Wall|Floor) Tile/.test(t.name)){t._oname=t._oname||t.name;t.name=c[1]}};
-fetch("data/col.json?v=5").then(r=>r.json()).then(d=>{COL=d;(typeof TILES!=="undefined"&&TILES||[]).forEach(colName);try{refreshTilePanel()}catch(e){}}).catch(()=>{});
+fetch("data/col.json?v=6").then(r=>r.json()).then(d=>{COL=d;(typeof TILES!=="undefined"&&TILES||[]).forEach(colName);try{refreshTilePanel()}catch(e){}}).catch(()=>{});
 const famOf=t=>{const c=t&&COL&&COL.c[t.code];return c?COL.f[c[0]]:null};
 const zoneOk=(x,z)=>!z||[].concat(TZ[z].list||z).some(q=>(x.zones||[]).includes(q));
 const area=x=>(+x.w||0)*(+x.h||0);
@@ -1156,7 +1156,7 @@ function colGallery(sp,t){const L=colImgs(t);if(!L.length)return false;const ph=
   const big=sp.querySelector("#tPhoto");big.onclick=()=>{if(!cvOpen(t,{z:tileZone,list:[]}))zoom(big.src,t.name)};
   sp.querySelectorAll(".gal button").forEach(b=>b.onclick=()=>{big.src=L[+b.dataset.g][1];sp.querySelectorAll(".gal button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))});return true}
 function alsoSizes(t){const L=sibs(t);if(L.length<2)return"";const mx=Math.max(...L.map(x=>Math.max(+x.w,+x.h)));const K=88/mx;
-  return `<div class="also"><div class="alsot">نفس التصميم متوفر بالمقاسات:</div><table class="alsotb"><tr>${L.map(x=>{const w=Math.min(+x.w,+x.h),h=Math.max(+x.w,+x.h);return `<td class="alsob${x===t?" on":""}"><div class="alsoi" style="width:${Math.round(Math.max(8,w*K))}px;height:${Math.round(Math.max(8,h*K))}px;background-image:url('${famPics(x)[1]||x.thumb}')"></div></td>`}).join("")}</tr><tr>${L.map(x=>`<td class="alsoc${x===t?" on":""}"><b dir="ltr">${tSize(x)}</b><span>سماكة ${x.t} سم</span><span dir="ltr">${x.code}</span></td>`).join("")}</tr></table></div>`}
+  return `<div class="also"><div class="alsot">نفس التصميم متوفر بالمقاسات:</div><table class="alsotb"><tr>${L.map(x=>{const w=Math.min(+x.w,+x.h),h=Math.max(+x.w,+x.h);return `<td class="alsob${x===t?" on":""}"><div class="alsoi" style="width:${Math.round(Math.max(8,w*K))}px;height:${Math.round(Math.max(8,h*K))}px;background-image:url('${(f=>f&&f.fc&&f.fc[x.code]?NC(f.fc[x.code]):f&&f.l==="Porcelain"&&(f.im[x.code]||{}).f?NC(f.im[x.code].f):x.thumb)(famOf(x))}')"></div></td>`}).join("")}</tr><tr>${L.map(x=>`<td class="alsoc${x===t?" on":""}"><b dir="ltr">${tSize(x)}</b><span>سماكة ${x.t} سم</span><span dir="ltr">${x.code}</span></td>`).join("")}</tr></table></div>`}
 {const css=document.createElement("style");css.textContent=`.tgrid button{position:relative}.tmul{position:absolute;top:6px;left:6px;background:var(--accent);color:#fff;font-style:normal;font-size:11px;line-height:1;padding:4px 7px;border-radius:999px;z-index:1}
 .szboard{margin:10px 0}.szboard h4{margin:0 0 6px;font-size:14px}.szboard small{color:var(--muted);font-weight:400}
 .szrow{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 12px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--solid)}
@@ -1190,8 +1190,8 @@ function colPages(){const fams=[],by=new Map();
   const W='<div class="prodp" style="padding:0!important;gap:0;display:block;height:100%">';
   const P1=f=>f.l==="Porcelain"?Object.values(f.im).find(x=>x.r)||{}:f;
   const room=(f,codes)=>{if(f.l==="Porcelain"){const c=[...codes].find(c=>f.im[c]&&f.im[c].r);return NC(c?f.im[c].r:P1(f).r)}return NC(f.r)};
-  const det=(f,codes)=>{if(f.l==="Porcelain"){const c=[...codes].find(c=>f.im[c]&&f.im[c].d);return NC(c?f.im[c].d:P1(f).d)}return NC(f.d)};
-  const face=(f,r,i)=>NC(f.l==="Porcelain"?((f.im[r[0]]||{}).f||(f.im[r[0]]||{}).d||P1(f).f):((f.sw||[])[i]||(f.sw||[])[0]||f.d));
+  const det=(f,codes)=>{if(f.l==="Porcelain"){const c=[...codes].find(c=>f.im[c]&&f.im[c].d);return NC(c?f.im[c].d:P1(f).d)||room(f,codes)+"#low"}return NC(f.d)||room(f,codes)+"#low"};
+  const face=(f,r,i)=>NC(f.l==="Porcelain"?((f.im[r[0]]||{}).f||(f.im[r[0]]||{}).d||P1(f).f):((f.fc||{})[r[0]]||(f.sw||[])[i]||(f.sw||[])[0]||f.d));
   const kick=f=>`${f.l==="Porcelain"?"بورسلان":"سيراميك"} · ${LKA[f.k]||f.k}${f.tn?` · ${TNA[f.tn]||f.tn}`:""}`;
   const nSzF=f=>new Set(f.it.map(r=>`${+r[1]}×${+r[2]}`)).size;
   const ph=(src,cls,st)=>`<div class="${cls}" data-ph="${src}" style="background-image:url('${src}');${st||""}"></div>`;
@@ -1204,7 +1204,7 @@ function colPages(){const fams=[],by=new Map();
     out.push(`${W}<div class="cA">${ph(room(f,codes),"cAp")}<div class="cAc"><div class="cAn">${no}</div><div class="cAm"><span class="cE">${kick(f)}</span><h2 dir="ltr">${esc(f.n)}</h2></div>
       <div class="cAs">${(()=>{const seen=new Set();return L.filter(r=>{const k=`${+r[1]}×${+r[2]}`;if(seen.has(k))return false;seen.add(k);return true}).map(r=>{const w=Math.min(+r[1],+r[2]),h=Math.max(+r[1],+r[2]);return `<i style="width:${Math.max(5,w/mxA*34)}px;height:${Math.max(5,h/mxA*34)}px"></i>`}).join("")})()}<span>${n>1?n+" مقاسات":"مقاس واحد"}</span></div></div></div></div>`);
     const K=Math.min(170/mxA,(560/L.length)/Math.max(...L.map(r=>Math.min(+r[1],+r[2])/1)) );
-    const seen=new Set(),B=[];L.forEach((r,i)=>{const key=`${+r[1]}×${+r[2]}|${r[3]}`;if(seen.has(key))return;seen.add(key);B.push([r,i])});
+    const seen=new Set(),B=[];L.forEach((r,i)=>{const key=f.fc?r[0]:`${+r[1]}×${+r[2]}|${r[3]}`;if(seen.has(key))return;seen.add(key);B.push([r,i])});
     const k2=Math.min(210/mxA,(600-B.length*22)/B.reduce((a,[r])=>a+Math.min(+r[1],+r[2]),0));
     const x=r=>(f.x||{})[r[0]]||[],th=r=>{const t=TILES.find(q=>q.code===r[0]);return t?t.t:x(r)[0]};
     const app=x(L[0])[1]||f.ap||"";
@@ -1217,7 +1217,7 @@ function colPages(){const fams=[],by=new Map();
 async function photoLayer(pdf,el){const R=el.getBoundingClientRect(),sx=210/R.width,sy=297/R.height;
   for(const d of el.querySelectorAll("[data-ph]")){const r=d.getBoundingClientRect();if(r.width<2||r.height<2)continue;const im=new Image();im.src=d.dataset.ph;try{await im.decode()}catch(e){continue}
     const ba=r.width/r.height,ia=im.naturalWidth/im.naturalHeight;let sw,sh;if(ia>ba){sh=im.naturalHeight;sw=sh*ba}else{sw=im.naturalWidth;sh=sw/ba}
-    const c=document.createElement("canvas");c.width=Math.round(sw);c.height=Math.round(sh);c.getContext("2d").drawImage(im,(im.naturalWidth-sw)/2,(im.naturalHeight-sh)/2,sw,sh,0,0,c.width,c.height);
+    const c=document.createElement("canvas");c.width=Math.round(sw);c.height=Math.round(sh);{let X=(im.naturalWidth-sw)/2,Y=(im.naturalHeight-sh)/2;if(d.dataset.ph.endsWith("#low")){sw*=.62;sh*=.62;c.width=Math.round(sw);c.height=Math.round(sh);X=im.naturalWidth*.06;Y=im.naturalHeight-sh}c.getContext("2d").drawImage(im,X,Y,sw,sh,0,0,c.width,c.height)}
     pdf.addImage(c.toDataURL("image/jpeg",.93),"JPEG",(r.left-R.left)*sx,(r.top-R.top)*sy,r.width*sx,r.height*sy,undefined,"FAST")}}
 {const css=document.createElement("style");css.textContent=`.page.export [data-ph]{background-image:none!important;background-color:#e9ecec}
 .cA,.cB,.cX{height:100%;box-sizing:border-box;background:#fbfaf7;color:#1d2329;display:flex;flex-direction:column}
@@ -1311,7 +1311,7 @@ function cvRender(){const {f,o}=CV,P=f.l==="Porcelain";let row=f.it.find(r=>r[0]
   if(CV.v>=V.length)CV.v=0;const img=document.getElementById("cvImg");img.src=NC(V[CV.v]?V[CV.v][1]:"");img.alt=f.n+" – "+(V[CV.v]?V[CV.v][0]:"");{const isF=P&&V[CV.v]&&V[CV.v][0]==="وجه البلاطة",w=Math.min(+row[1],+row[2]),h=Math.max(+row[1],+row[2]);img.style.cssText=isF?`aspect-ratio:${w}/${h};height:92%;width:auto;max-width:96%;object-fit:cover;box-shadow:0 10px 30px rgba(0,0,0,.5)`:""}
   document.getElementById("cvViews").innerHTML=V.map((v,i)=>`<button type="button" data-cvv="${i}" aria-pressed="${i===CV.v}"><img alt="" src="${NC(v[1])}"><span>${v[0]}</span></button>`).join("");
   const mx=Math.max(...f.it.map(r=>Math.max(+r[1],+r[2])),1),K=150/mx;
-  const face=(r,i)=>NC(P?((f.im[r[0]]||{}).f||(f.im[r[0]]||{}).d):((f.sw||[])[i]||(f.sw||[])[0]||f.d));
+  const face=(r,i)=>NC(P?((f.im[r[0]]||{}).f||(f.im[r[0]]||{}).d):((f.fc||{})[r[0]]||(f.sw||[])[i]||(f.sw||[])[0]||f.d));
   const nsz=new Set(f.it.map(r=>`${+r[1]}×${+r[2]}`)).size;
   const x=(f.x||{})[row[0]]||[],thk=t?t.t:x[0];
   const L=o.list||[],li=L.findIndex(q=>famOf(q)===f);
@@ -1743,6 +1743,64 @@ const wrapPage=h=>`<div class="pwrap"><div class="pcontent">${h}</div><div class
 const pfoot=()=>`<div class="pfoot"><span>فريق المبيعات الخارجية · Outdoor Team</span>${CUSTOMER?`<span>العميل: ${esc(CUSTOMER.name)} · <span dir="ltr">${esc(CUSTOMER.phone)}</span></span>`:""}</div>`;
 const catEl=document.getElementById("catalog"),book=document.getElementById("book");
 let pages=[],pi=0;
+/* ---------- professional PDF export ----------
+   html2canvas flattens photos to page resolution and ignores object-fit, so in every export the photos are
+   left out of the page image (text only) and placed in the PDF from the original file, in their own proportions. */
+let PH=[];
+const phBox=(im,st,o)=>{PH.push(Object.assign({im},o||{}));return `<div class="xph" data-pi="${PH.length-1}" style="${st}"></div>`};
+const phLoad=src=>src?loadImg(src).catch(()=>null):Promise.resolve(null);
+/* product cut-outs sit on white: shown whole on a white panel, never cropped */
+function whiteBg(im){try{const c=document.createElement("canvas");c.width=c.height=24;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,24,24);g.drawImage(im,0,0,24,24);const d=g.getImageData(0,0,24,24).data;let n=0,k=0;
+  for(let y=0;y<24;y++)for(let x=0;x<24;x++){if(x>1&&x<22&&y>1&&y<22)continue;const i=(y*24+x)*4;k++;if(d[i]>238&&d[i+1]>238&&d[i+2]>238)n++}return n/k>.72}catch(e){return false}}
+async function prepExport(){await Promise.all(cart.map(async it=>{const t=it.tile;
+  it._hero=await phLoad((t&&colRoom(t))||it.photo||it.thumb)||await phLoad(it.thumb);it._white=it._hero&&whiteBg(it._hero);
+  if(t&&t.src!=="fac"){let L=[];const f=famOf(t);
+    if(f){const d=f.l==="Porcelain"?(f.im[t.code]||{}).d:f.d;it._close=d?await phLoad(NC(d)):null;if(f.l==="Porcelain"){const m=f.im[t.code]||{};if(m.f)L=[NC(m.f)]}else{const x=(f.fc||{})[t.code];if(x)L=[NC(x)]}}
+    if(!L.length)try{L=(await getChunk("sw_"+t.sw))[t.code]||[]}catch(e){}
+    it._faces=(await Promise.all(L.slice(0,4).map(phLoad))).filter(Boolean)}
+  else if(t)it._faces=[]}))}
+function facesHtml(it,W,H){const t=it.tile,L=it._faces;if(!t||!L||!L.length)return"";const a=Math.max(+t.w,+t.h),b=Math.min(+t.w,+t.h),r=a/b;
+  const n=Math.min(L.length,r>4?4:2),col=r>1.2,g=10;let w=col?W:(W-g*(n-1))/n,h=w/r;const tot=col?h*n+g*(n-1):h;if(tot>H){const k=col?(H-g*(n-1))/(h*n):H/h;w*=k;h*=k}
+  return `<div class="xfc" style="${col?"flex-direction:column":""}">${L.slice(0,n).map(im=>phBox(im,`width:${w.toFixed(1)}px;height:${h.toFixed(1)}px`,{rot:r>1.05,line:1})).join("")}</div>`}
+const specRows=(L,cls)=>L.length?`<table class="xsp ${cls||""}">${L.map(([a,b])=>`<tr><td>${esc(String(a))}</td><td><bdi>${esc(String(b))}</bdi></td></tr>`).join("")}</table>`:"";
+function proPage(it,i){const t=it.tile,im=it._hero,ar=im?im.naturalWidth/im.naturalHeight:1.3,wh=it._white;
+  const rows=(t?tileSpec(t):[].concat(it.spec||[],it.full||[])).filter(x=>x&&x[1]!=null&&x[1]!==""&&x[1]!=="—");
+  const kick=`${it.sp?`الغرفة: ${esc(it.sp)} · `:""}${esc(it.zone||"")}${t&&t.cat?` · ${esc(t.cat)}`:""}`;
+  const head=`<div class="xhd"><span class="cE">${kick}</span><h2 dir="auto">${esc(it.name)}</h2><div class="xcd"><bdi dir="ltr">${esc(String(it.code))}</bdi>${it.color?` · ${esc(it.color)}`:""}</div>${t?`<div class="tsize">${tSizeFull(t)}</div>`:""}</div>`;
+  const qty=`${window._catMode?"":`<div class="xq"><div><b>${fmt(it.qty)}</b><span>${it.unit}</span></div>${it.sqmPer?`<div><b>${fmt(it.qty*it.sqmPer,2)}</b><span>م²</span></div>`:""}</div>`}`;
+  const no=cart.length>1?`<div class="xno">${String(i+1).padStart(2,"0")}</div>`:"",also=t&&COL?alsoSizes(t):"";
+  if(!im)return `<div class="prodp xpg"><div class="xbt"><div class="xrw">${head}<div class="xnq">${no}${qty}</div></div>${specRows(rows.slice(0,14))}</div></div>`;
+  /* portrait room photo: tall photo beside the details, so it keeps its full sharpness */
+  if(!wh&&ar<.95){const h=650,w=Math.min(486,h*ar),sideW=794-w-60,f=facesHtml(it,sideW,t&&also?190:230);
+    return `<div class="prodp xpg"><div class="xsd"><div class="xsc">${no}${head}${qty}${f}${f?"":specRows(rows.slice(0,9))}</div>${phBox(im,`width:${w.toFixed(1)}px;height:${h}px`,{})}</div><div class="xbt">${f&&!also&&it._close?`<div class="xrw">${specRows(rows.slice(0,8))}${phBox(it._close,"width:340px;height:300px",{})}</div>`:f?specRows(rows.slice(0,8),"two"):rows.length>9?specRows(rows.slice(9,17),"two"):""}${also}</div></div>`}
+  let h=wh?(t||rows.length>6?560:640):Math.min(also?470:610,794/ar);
+  const hero=wh?(()=>{const mw=714,mh=h-56,k=Math.min(mw/im.naturalWidth,mh/im.naturalHeight,im.naturalWidth<1000?.8:9);return `<div class="xwh" style="height:${h}px">${phBox(im,`width:${(im.naturalWidth*k).toFixed(1)}px;height:${(im.naturalHeight*k).toFixed(1)}px`,{})}</div>`})():phBox(im,`width:794px;height:${h.toFixed(1)}px`,{});
+  const f=facesHtml(it,also?230:270,also?150:230);
+  return `<div class="prodp xpg">${hero}<div class="xbt"><div class="xrw">${head}<div class="xnq">${no}${qty}</div></div>${f?`<div class="xrw xmid">${f}${specRows(rows.slice(0,also?6:8))}</div>`:specRows(rows.slice(0,12),rows.length>4?"two":"")}${also}</div></div>`}
+function coverPage(){const h=cart.find(i=>i._hero&&!i._white&&i.tile)||cart.find(i=>i._hero&&!i._white);if(!h)return"";const cats=[...new Set(cart.map(i=>i.tile?i.tile.cat:null).filter(Boolean))];
+  return `<div class="prodp xpg">${phBox(h._hero,`width:794px;height:${Math.round(Math.max(480,Math.min(720,794*h._hero.naturalHeight/h._hero.naturalWidth)))}px`,{})}<div class="xbt xcv"><span class="cE">الخزف السعودي · Saudi Ceramics</span><h1>${window._noSheets?"كتالوج المنتجات":"كتالوج المنتجات والمواصفات"}</h1><p>${cart.length} منتج${cats.length?` · ${cats.map(esc).join(" · ")}`:""}</p>
+  <div class="xcu">${CUSTOMER?`<div><small>إعداد لـ</small><b>${esc(CUSTOMER.name)}</b></div>`:""}<div><small>التاريخ</small><b dir="ltr">${new Date().toLocaleDateString("en-GB")}</b></div><div><small>إعداد</small><b>فريق المبيعات الخارجية</b></div></div></div></div>`}
+{const css=document.createElement("style");css.textContent=`.xpg{padding:0!important;gap:0!important;background:#fbfaf7;color:#1d2329}.xph{flex:none;background:#eef0ef}.xwh{background:#fff;display:flex;align-items:center;justify-content:center;border-bottom:1px solid #e3ded4;flex:none}.xwh .xph{background:#fff}
+.xbt{flex:1;min-height:0;padding:24px 34px 14px;display:flex;flex-direction:column;gap:18px}.xrw{display:flex;justify-content:space-between;align-items:flex-start;gap:28px}.xrw .xhd{flex:1;min-width:0}
+.xhd h2{font:600 29px/1.25 var(--display);margin:5px 0 4px;text-align:right}.xcd{font-size:14px;color:#1f4e8c;font-weight:600;text-align:right}.xhd .tsize{font-weight:500;font-size:13px;color:#4a525b}
+.xno{font:300 58px/1 var(--body);color:#c3c9cc}.xmid{align-items:center}.xfc{display:flex;gap:10px;flex:none}
+.page.export .xbt>table.xsp,.page.export .xsc>table.xsp{flex:none}.page.export table.xsp{flex:1;width:100%;margin:0;border-collapse:collapse;font-size:13px}.page.export table.xsp td{padding:6px 4px;border:0;border-bottom:1px solid rgba(29,35,41,.12);text-align:right;vertical-align:top}.page.export table.xsp td:first-child{color:#5d6670;width:40%}.page.export table.xsp td:last-child{font-weight:500}
+.page.export table.xsp.two,.page.export table.xsp.two tbody{display:block}.page.export table.xsp.two tbody{display:flex;flex-wrap:wrap;column-gap:30px}.page.export table.xsp.two tr{display:flex;width:348px;border-bottom:1px solid rgba(29,35,41,.12)}.page.export table.xsp.two td{border:0;flex:1}.page.export table.xsp.two td:first-child{flex:0 0 40%}
+.xsd{display:flex;justify-content:space-between;flex:none;height:650px}.xsc{flex:1;min-width:0;padding:30px 34px 0 24px;display:flex;flex-direction:column;gap:16px}.xsc .xhd h2{font-size:27px}
+.xnq{text-align:left}.xnq .xq{justify-content:flex-end}.xq{display:flex;gap:22px;margin-top:10px}.xq b{font:600 24px var(--display);color:#1d2329;display:block}.xq span{font-size:12px;color:#5d6670}
+.xcv{justify-content:center;gap:10px}.xcv h1{font:600 46px/1.2 var(--display);margin:0}.xcv p{margin:0;color:#5d6670;font-size:15px}.xcu{display:flex;gap:46px;margin-top:20px;border-top:1px solid rgba(29,35,41,.15);padding-top:14px}.xcu small{display:block;color:#5d6670;font-size:11px}.xcu b{font-size:14px;font-weight:600}
+.page.export.land{width:1123px!important;height:794px!important}.page.export .sheetp{padding-bottom:12px}.xpg .also{margin-top:auto}`;document.head.appendChild(css)}
+/* place every photo of the page in the PDF from its original pixels: cover-cropped to its box, or whole when "contain" */
+async function placePhotos(pdf,el,W,H){const R=el.getBoundingClientRect(),sx=W/R.width,sy=H/R.height,L=[];
+  for(const d of el.querySelectorAll("[data-pi]"))L.push(Object.assign({b:d.getBoundingClientRect()},PH[+d.dataset.pi]));
+  for(const im of el.querySelectorAll(".sheetimg img"))if(im.naturalWidth)L.push({b:im.getBoundingClientRect(),im,contain:1});
+  for(const o of L){const im=o.im,iw=im.naturalWidth,ih=im.naturalHeight,b=o.b,rot=o.rot&&ih>iw*1.05&&b.width>b.height;let x=b.left-R.left,y=b.top-R.top,w=b.width,h=b.height;if(w<2||h<2)continue;
+    if(o.contain){const k=Math.min(w/iw,h/ih);x+=(w-iw*k)/2;y+=(h-ih*k)/2;w=iw*k;h=ih*k}
+    const pw=rot?ih:iw,ph=rot?iw:ih,ba=w/h,ia=pw/ph,same=Math.abs(ba/ia-1)<.012;let data=null;
+    if(same&&!rot)try{const u=new Uint8Array(await (await fetch(im.src)).arrayBuffer());if(u[0]===255&&u[1]===216)data=u}catch(e){}
+    if(!data){let sw=pw,sh=ph;if(!same){if(ia>ba)sw=ph*ba;else sh=pw/ba}const c=document.createElement("canvas");c.width=Math.round(sw);c.height=Math.round(sh);const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);
+      g.translate(-(pw-sw)/2,-(ph-sh)/2);if(rot){g.translate(pw,0);g.rotate(Math.PI/2)}g.drawImage(im,0,0);data=c.toDataURL("image/jpeg",.93)}
+    pdf.addImage(data,"JPEG",x*sx,y*sy,w*sx,h*sy,undefined,"FAST");if(o.line){pdf.setDrawColor(190,194,196);pdf.setLineWidth(.15);pdf.rect(x*sx,y*sy,w*sx,h*sy)}}}
 function buildPages(){
   if(window._colMode)return colPages();
   const out=[];
@@ -1751,7 +1809,7 @@ function buildPages(){
     shKey=L=>L.map(x=>x.length+":"+x.slice(-48)).join("|"),shLast={},shCnt={};
   cart.forEach((it,i)=>{const k=shKey(shOf(it));if(k){shLast[k]=i;(shCnt[k]=shCnt[k]||[]).push(it.name)}});
   cart.forEach((it,i)=>{
-    out.push(`<div class="prodp"><div class="prodimg"><img alt="${esc(it.name)}" src="${(it.tile&&colRoom(it.tile))||it.photo||it.thumb}"></div>
+    out.push(window._pdfMode?proPage(it,i):`<div class="prodp"><div class="prodimg"><img alt="${esc(it.name)}" src="${(it.tile&&colRoom(it.tile))||it.photo||it.thumb}"></div>
     <div class="prodcap"><div>${it.sp?`<div class="tsize" style="margin:0 0 4px">الغرفة: ${esc(it.sp)}</div>`:""}<span class="eyebrow">${it.zone} · منتج ${i+1} من ${cart.length}</span><h3>${esc(it.name)}</h3><div class="code">${it.code}${it.color?` · ${it.color}`:""}</div>${it.tile?`<div class="tsize">${tSizeFull(it.tile)}${it.tile.cat?` · ${it.tile.cat}`:""}</div>`:""}${it.tile&&COL?alsoSizes(it.tile):""}</div>
     ${window._catMode?"":`<div class="big"><div><b>${fmt(it.qty)}</b><span>${it.unit}</span></div>${it.sqmPer?`<div><b>${fmt(it.qty*it.sqmPer,2)}</b><span>م²</span></div>`:""}</div>`}</div></div>`);
     (it.feat||[]).forEach(dSrc=>out.push(`<div class="sheetp"><div class="sheethead"><span class="eyebrow">Features · المزايا</span><b dir="ltr">${esc(it.name)}</b></div><div class="sheetimg"><img alt="مزايا ${esc(it.name)}" src="${dSrc}"></div></div>`));
@@ -1794,14 +1852,20 @@ async function savePdf(pdf,filename){const blob=pdf.output("blob");
   try{const u=URL.createObjectURL(blob);const w=window.open(u,"_blank");if(w)return true;location.href=u;return true}catch(e){}
   throw new Error("save")}
 async function renderPagesPdf(){
+  if(!window._colMode){PH=[];await prepExport();window._pdfMode=true;try{pages=buildPages();if(cart.length>1){const c=coverPage();if(c)pages.unshift(c)}}finally{window._pdfMode=false}}
   const stage=document.createElement("div");stage.id="exportStage";document.body.appendChild(stage);
-  try{const pdf=new window.jspdf.jsPDF({orientation:"portrait",unit:"mm",format:"a4"});
+  const skip=n=>n.parentNode===document.body&&n!==stage&&!/^(STYLE|LINK)$/.test(n.nodeName);
+  try{let pdf=null;
     for(let i=0;i<pages.length;i++){
-      const el=document.createElement("div");el.className="page export"+(pages[i].startsWith('<div class="body"')||(pages[i].startsWith('<div class="sheetp"')||pages[i].startsWith('<div class="prodp"'))?" full":"");el.innerHTML=wrapPage(pages[i]);
+      const el=document.createElement("div");el.className="page export"+(pages[i].startsWith('<div class="body"')||(pages[i].startsWith('<div class="sheetp"')||pages[i].startsWith('<div class="prodp'))?" full":"");el.innerHTML=wrapPage(pages[i]);
       stage.innerHTML="";stage.appendChild(el);await resolveImgs(el);if(document.fonts&&document.fonts.ready)await document.fonts.ready;
-      const cv=await window.html2canvas(el,{scale:window._colMode?3:2,backgroundColor:"#fbfaf7",logging:false});
-      if(i)pdf.addPage();pdf.addImage(cv.toDataURL("image/jpeg",window._colMode?.94:.9),"JPEG",0,0,210,297);if(window._colMode)await photoLayer(pdf,el)}
-    return pdf}finally{stage.remove()}}
+      const sh=el.querySelector(".sheetimg img"),land=!!(sh&&sh.naturalWidth>sh.naturalHeight*1.2);if(land){el.classList.add("land");stage.style.width="1123px"}else stage.style.width="";
+      const W=land?297:210,H=land?210:297,o=land?"landscape":"portrait";
+      if(sh)sh.style.visibility="hidden";
+      const cv=await window.html2canvas(el,{scale:3,backgroundColor:"#fbfaf7",logging:false,ignoreElements:skip});
+      if(!pdf)pdf=new window.jspdf.jsPDF({orientation:o,unit:"mm",format:"a4"});else pdf.addPage("a4",o);
+      pdf.addImage(cv.toDataURL("image/jpeg",.92),"JPEG",0,0,W,H,undefined,"FAST");if(window._colMode)await photoLayer(pdf,el);else await placePhotos(pdf,el,W,H)}
+    return pdf}finally{stage.remove();PH=[]}}
 /* company documents served next to the page (docs/), merged after the catalog with pdf-lib */
 const FIN=["docs/financials_2025.pdf","docs/financials_2024.pdf","docs/financials_2023.pdf"];
 const DOCS={pq:{ar:"docs/prequalification_ar.pdf?v=3",en:"docs/prequalification_en.pdf?v=3"},profile:{ar:"docs/profile_ar.pdf",en:"docs/profile_en.pdf"}};

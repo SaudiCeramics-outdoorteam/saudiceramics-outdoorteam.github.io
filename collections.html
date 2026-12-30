@@ -203,7 +203,7 @@ function views(){
 function side(){
  const f=cur,P=f.line==='Porcelain',it=P?f.items[sel]:null;
  const all=P?f.items:f.items;const mx=Math.max(...all.filter(i=>i.size).map(i=>Math.max(...i.size)),1);const K=150/mx;
- const tex=i=>I(P?(i.face||i.detail):(f.sw?.[f.items.indexOf(i)]||f.sw?.[0]||f.detail));
+ const tex0=i=>I(P?(i.face||i.detail):(f.sw?.[f.items.indexOf(i)]||f.sw?.[0]||f.detail)),tex=i=>(P?'':`data/nc/sw_${i.code}.jpg'),url('`)+tex0(i);
  const sizes=P?all.map((i,k)=>{const[w,h]=[Math.min(...i.size),Math.max(...i.size)];return `<button class="sz" data-sel="${k}" aria-pressed="${k===sel}"><i style="width:${Math.max(8,w*K)}px;height:${Math.max(8,h*K)}px;background-image:url('${tex(i)}')"></i><span dir="ltr">${szs(i.size)}${/outdoor|facade/i.test(i.app)?' · خارجي':''}</span></button>`}).join('')
   :all.filter(i=>i.size).map(i=>{const[w,h]=[Math.min(...i.size),Math.max(...i.size)];return `<div class="sz"><i style="width:${Math.max(8,w*K)}px;height:${Math.max(8,h*K)}px;background-image:url('${tex(i)}')"></i><span>${esc(ty(i.type))} · <bdi dir="ltr">${szs(i.size)}</bdi></span></div>`}).join('');
  const desc=P?it.desc:f.desc;
