@@ -167,3 +167,6 @@ body.en #sh,body.en #bn,body.en .scrim{direction:ltr}body.en .pc .tx small,body.
 .pc.tv .im{background:#eef0f1}.pc.tv .im>img{object-fit:contain!important;padding:12px;box-sizing:border-box;filter:drop-shadow(0 2px 6px rgba(20,30,50,.2))}
 .pc.tv .im>img{padding:38px 12px 12px}
 .dtm.fce{display:flex;align-items:center;justify-content:center}.dtm.fce img{margin:auto}
+
+.pc .zm{position:absolute;top:8px;left:8px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.94);color:#1d2329;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;z-index:2}.pc .zm svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+.dtm{position:relative}.dtm .zl{position:absolute;bottom:10px;left:10px;background:rgba(29,35,41,.82);color:#fff;font:600 13px var(--body);border-radius:999px;padding:6px 13px;display:flex;gap:6px;align-items:center}.dtm .zl svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
