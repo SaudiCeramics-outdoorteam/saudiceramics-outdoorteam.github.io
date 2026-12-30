@@ -30,6 +30,12 @@ R('el.innerHTML=wrapPage(pages[i]);\n      stage','el.innerHTML=wrapPage(pages[i
 R('const ATTR=["placeholder",','const ATTR=["label","placeholder",')
 R('ATTR.slice(0,1)','ATTR.slice(1,2)')
 R('else if(t)it._faces=[]','else if(t){const u=window.__faceU&&window.__faceU(t);it._faces=u&&!u.startsWith("data:")?[await phLoad(u)].filter(Boolean):[]}')
+R('it._hero=await phLoad((t&&colRoom(t))||it.photo','it._hero=await phLoad((t&&(colRoom(t)||(t.src==="fac"&&window.__facRoom&&window.__facRoom(t))))||it.photo')
+R('it._faces=(await Promise.all(L.slice(0,4).map(phLoad))).filter(Boolean)}','it._faces=(await Promise.all(L.slice(0,4).map(phLoad))).filter(Boolean);if(!it._faces.length&&window.__faceU)it._faces=[await phLoad(window.__faceU(t))].filter(Boolean)}')
+R('ar=im?im.naturalWidth/im.naturalHeight:1.3,wh=it._white;','ar=im?im.naturalWidth/im.naturalHeight:1.3,wh=it._white||(!t&&ar<.95);')
+# one layout for every tile: the place across the top, the tile itself and its details below
+R('  /* portrait room photo: tall photo beside','  if(t&&!wh){const f=facesHtml(it,also?270:320,also?165:240);return `<div class="prodp xpg">${phBox(im,`width:794px;height:${also?450:520}px`,{fy:window.__focY?window.__focY(t,im):.5})}<div class="xbt"><div class="xrw">${head}<div class="xnq">${no}${qty}</div></div>${f?`<div class="xrw xmid">${f}${specRows(rows.slice(0,also?6:8))}</div>`:specRows(rows.slice(0,12),"two")}${also}</div></div>`}\n  /* portrait room photo: tall photo beside')
+R('-(pw-sw)/2,-(ph-sh)/2)','-(pw-sw)/2,-(ph-sh)*(o.fy==null?.5:o.fy))')
 R('html2canvas(el,{scale:3','html2canvas(el,{scale:window._big?2:3')
 R('if(u[0]===255&&u[1]===216)data=u}catch(e){}\n    if(!data){let sw=pw','if(u[0]===255&&u[1]===216&&!(window._big&&u.length>260000))data=u}catch(e){}\n    if(!data){let sw=pw')
 R('c.width=Math.round(sw);c.height=Math.round(sh);const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);\n      g.translate','const kz=window._big?Math.min(1,1300/Math.max(sw,sh)):1;c.width=Math.round(sw*kz);c.height=Math.round(sh*kz);const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.scale(kz,kz);\n      g.translate')
