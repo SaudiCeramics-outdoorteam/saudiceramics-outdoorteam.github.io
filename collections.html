@@ -197,7 +197,7 @@ function views(){
  if(f.line==='Porcelain'&&a.face)v.push(['face','وجه البلاطة',a.face]);
  if(f.line==='Ceramic')(f.sw||[]).forEach((s,i)=>v.push(['sw'+i,'البلاطة '+(i+1),s]));
  if(!v.some(x=>x[0]===view))view=v[0]?.[0];
- const c=v.find(x=>x[0]===view);$('#bigimg').src=c?I(c[2]):'';{const bi=$('#bigimg'),it0=f.line==='Porcelain'?f.items[sel]:null;if(c&&c[0]==='face'&&it0&&it0.size){const w=Math.min(+it0.size[0],+it0.size[1]),h=Math.max(+it0.size[0],+it0.size[1]);bi.style.cssText=`aspect-ratio:${w}/${h};height:92%;width:auto;max-width:96%;object-fit:cover;box-shadow:0 10px 30px #0008`}else bi.style.cssText=''}$('#bigimg').alt=f.name+' – '+(c?c[1]:'');
+ const c=v.find(x=>x[0]===view);$('#bigimg').src=c?I(c[2]):'';if(c&&c[0]==='face'&&window.__face){const q=$('#bigimg').src;window.__face(a.code).then(u=>{if(u&&$('#bigimg').src===q)$('#bigimg').src=u}).catch(()=>{})}{const bi=$('#bigimg'),it0=f.line==='Porcelain'?f.items[sel]:null;if(c&&c[0]==='face'&&it0&&it0.size){const w=Math.min(+it0.size[0],+it0.size[1]),h=Math.max(+it0.size[0],+it0.size[1]);bi.style.cssText=`aspect-ratio:${w}/${h};height:92%;width:auto;max-width:96%;object-fit:cover;box-shadow:0 10px 30px #0008`}else bi.style.cssText=''}$('#bigimg').alt=f.name+' – '+(c?c[1]:'');
  $('#views').innerHTML=v.map(x=>`<button data-view="${x[0]}" aria-pressed="${x[0]===view}"><img src="${I(x[2])}" alt=""><span>${x[1]}</span></button>`).join('');
 }
 function side(){
@@ -214,11 +214,11 @@ function side(){
  <div class="kick">${ln(f.line)} · ${esc(lk(f.look))}${f.series?' · '+esc(f.series):''}</div><h2 dir="ltr" style="text-align:right">${esc(f.name)}</h2><p class="d" dir="ltr" style="text-align:left">${esc(desc)}</p>
  <h4>${P?(all.length>1?`متوفر بـ ${all.length} مقاسات، اختر واحد`:'المقاس'):'مقاسات المجموعة'}</h4><div class="sizes">${sizes}</div><div class="scale">مرسومة بنفس النسبة ومعبّأة بوجه البلاطة.</div>
  <h4>${P?'الصنف المختار':'المواصفات'}</h4>${spec}
- <div class="acts">${P?`<button class="btn" data-copy="${esc(it.code)}">نسخ الكود</button><button class="btn o" data-add="${esc(it.code)}">أضف لقائمتي</button>`:`<button class="btn o" data-addall>أضف الطقم لقائمتي</button>`}</div>`;
+ <div class="acts">${P?`<button class="btn" data-copy="${esc(it.code)}">نسخ الكود</button><button class="btn o" data-add="${esc(it.code)}">${window.parent!==window?'أضف للسلة':'أضف لقائمتي'}</button>`:`<button class="btn o" data-addall>${window.parent!==window?'أضف الطقم للسلة':'أضف الطقم لقائمتي'}</button>`}</div>`;
 }
 function open(id,push=true){const f=D.find(x=>x.id===id);if(!f)return;cur=f;sel=0;view='room';views();side();const d=$('#dv');if(!d.open)d.showModal();d.querySelector('.vw').scrollTop=0;$('#side').scrollTop=0;if(push&&location.hash!=='#'+id)history.replaceState(null,'','#'+id)}
 function close(){$('#dv').close();if(location.hash)history.replaceState(null,'',location.pathname+location.search)}
-function addSL(f,i){if(SL.some(s=>s.code===i.code))return toast('موجود في قائمتك');SL.push({code:i.code,name:f.name,size:szs(i.size),fin:i.finish||f.finish,line:f.line,type:i.type||'',img:(f.line==='Porcelain'?(i.face||i.thumb):(f.sw?.[0]||f.thumb))});saveSL();drawSL();toast('أُضيف لقائمتك')}
+function addSL(f,i){if(window.__colAdd)return window.__colAdd(i.code);if(SL.some(s=>s.code===i.code))return toast('موجود في قائمتك');SL.push({code:i.code,name:f.name,size:szs(i.size),fin:i.finish||f.finish,line:f.line,type:i.type||'',img:(f.line==='Porcelain'?(i.face||i.thumb):(f.sw?.[0]||f.thumb))});saveSL();drawSL();toast('أُضيف لقائمتك')}
 function drawSL(){$('#dlist').innerHTML=SL.length?SL.map((s,k)=>`<div class="r"><img src="${I(s.img)}" alt=""><div>${esc(s.name)}${s.type?' – '+esc(s.type):''}<br><small><bdi dir="ltr">${esc(s.size)}</bdi> سم · ${esc(s.fin)} · <span class="code">${esc(s.code)}</span></small></div><button class="ib" data-rm="${k}" aria-label="حذف">×</button></div>`).join(''):'<p style="color:var(--mute)">القائمة فاضية. افتح أي تصميم وأضف المقاسات اللي تبي ترسلها.</p>'}
 $('#line').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.line=b.dataset.v;st.size='';[...$('#line').children].forEach(x=>x.setAttribute('aria-pressed',x===b));filters();render()});
 $('#filters').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;st[b.dataset.k]=b.dataset.v;if(b.dataset.k==='multi')history.replaceState(null,'',st.multi?'?col=1':location.pathname);filters();render()});
