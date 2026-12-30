@@ -174,3 +174,17 @@ body.en #sh,body.en #bn,body.en .scrim{direction:ltr}body.en .pc .tx small,body.
 .pc .mz{display:flex;flex-wrap:wrap;gap:2px 5px;align-items:center;font:600 12px var(--body);color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:4px 7px;margin:4px 0;line-height:1.5}.pc .mz svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;flex:none}.pc .mz bdi{white-space:normal}
 
 #lightbox img[src*="/e2_"],#lightbox img[src*="/hq_"]{width:auto!important;height:auto!important;max-width:min(92vw,640px)!important}
+
+/* find by photo */
+.imb{display:flex;gap:10px;margin:4px 0 12px}.imb .big{flex:1}
+.imv{position:relative;width:fit-content;max-width:100%;margin:0 auto;border-radius:12px;overflow:hidden;direction:ltr;touch-action:none;background:#111}
+.imv img{display:block;max-width:100%;max-height:42vh;user-select:none;-webkit-user-drag:none}
+.imf{position:absolute;border:2px solid #fff;border-radius:6px;box-shadow:0 0 0 999px rgba(10,14,20,.5);cursor:move;touch-action:none}
+.imf i{position:absolute;width:34px;height:34px}.imf i::after{content:"";position:absolute;inset:10px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.imf [data-h=nw]{left:-18px;top:-18px;cursor:nwse-resize}.imf [data-h=ne]{right:-18px;top:-18px;cursor:nesw-resize}.imf [data-h=sw]{left:-18px;bottom:-18px;cursor:nesw-resize}.imf [data-h=se]{right:-18px;bottom:-18px;cursor:nwse-resize}
+.imn{font-size:13px;color:var(--muted);text-align:center;margin:8px 0 4px}
+.imr{margin:12px 0 10px}.imr b{display:block;font-size:17px}.imr small{display:block;font-size:13.5px;color:var(--muted);margin-top:2px;line-height:1.6}
+.imk{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}.imk .dd{flex:1;min-width:150px}
+.imw{display:flex;align-items:center;justify-content:center;gap:10px;padding:34px 0;color:var(--muted);font-size:15px}.imw i{width:22px;height:22px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:imsp .8s linear infinite}@keyframes imsp{to{transform:rotate(360deg)}}
+.pc .ims{align-self:flex-start;display:inline-block;text-decoration:none;font-size:12px;font-weight:700;border-radius:20px;padding:2px 10px;margin-bottom:5px;background:var(--line);color:var(--fg)}.pc .ims.a{background:#1f7a4d;color:#fff}.pc .ims.b{background:var(--accent);color:#fff}
+.hpic{width:100%;margin-top:10px;min-height:64px!important;padding:12px 16px!important;flex-direction:row!important;align-items:center!important}

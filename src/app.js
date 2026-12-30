@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id),mk=(t,c,h)=>{const e=document.createElem
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const I={home:'<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',grid:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
  cube:'<path d="m12 3 8 4.5v9L12 21l-8-4.500v-9z"/><path d="m4 7.500 8 4.500 8-4.500M12 12v9"/>',cart:'<path d="M3 4h2.500l2 11h10l2-8H7"/><circle cx="9" cy="19" r="1.400"/><circle cx="16.500" cy="19" r="1.400"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
- size:'<rect x="3.5" y="3.5" width="17" height="17" rx="1.500"/><path d="M3.500 14h6.500v6.500"/>',search:'<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/>',cam:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 8.500v7M11 8.500v7M13.500 8.500v7M16 8.500v7"/>',
+ size:'<rect x="3.5" y="3.5" width="17" height="17" rx="1.500"/><path d="M3.500 14h6.500v6.500"/>',search:'<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/>',cam2:'<path d="M4 8h3l1.500-2.500h7L17 8h3a1 1 0 0 1 1 1v9.500a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.500" r="3.500"/>',cam:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 8.500v7M11 8.500v7M13.500 8.500v7M16 8.500v7"/>',
  filter:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',dl:'<path d="M12 4v11m0 0 4.500-4.500M12 15l-4.500-4.500M5 19h14"/>',plus:'<path d="M12 5v14M5 12h14"/>',check:'<path d="m5 12.500 4.500 4.500L19 7.500"/>',
  file:'<path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v4h4M8.500 12h7M8.500 16h7"/>',img:'<rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.500"/><path d="m5 18 5-5 3 3 2.500-2.500L20 18"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',
  chat:'<path d="M4 5h16v11H9l-5 4z"/>',heart:'<path d="M12 20S4 15 4 9.300A4.300 4.300 0 0 1 12 7a4.300 4.300 0 0 1 8 2.300C20 15 12 20 12 20z"/>',clock:'<circle cx="12" cy="12" r="8"/><path d="M12 7.500V12l3 2"/>',list:'<path d="M9 6h11M9 12h11M9 18h11M4.500 6h.01M4.500 12h.01M4.500 18h.01"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4.500 20a7.500 7.500 0 0 1 15 0"/>',share:'<path d="M12 15V4m0 0L8 8m4-4 4 4M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6"/>',eye:'<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/>',brief:'<rect x="3.5" y="8" width="17" height="12" rx="2"/><path d="M9 8V6a1.5 1.5 0 0 1 1.5-1.5h3A1.500 1.500 0 0 1 15 6v2M3.5 13h17"/>',house:'<path d="M4 20V9l8-5 8 5v11M4 20h16M9 20v-6h6v6"/>'};
@@ -166,18 +166,83 @@ function go(v,back,keep){if(v==="products"&&!keep&&!back&&!st.q){st.g=st.s=null;
   if(v!=="design")(({home:vHome,products:vProducts,cart:vCart,more:vMore,collections:vCols})[v]||vHome)()}
 const act=(root,m)=>root.querySelectorAll("[data-a]").forEach(b=>{if(m[b.dataset.a])b.onclick=()=>m[b.dataset.a](b)});
 const card=(a,i,t,d,p)=>`<button type="button" class="hc${p?" pri":""}" data-a="${a}"><span class="ic">${ic(i)}</span><span><b>${t}</b>${d?`<small>${d}</small>`:""}</span></button>`;
-const sbar=()=>`<div class="sbar"><label class="in">${ic("search")}<input id="pq" type="search" autocomplete="off" enterkeyhint="search" placeholder="اسم المنتج أو الكود أو المقاس" aria-label="ابحث عن منتج"></label><button type="button" class="ib" data-a="scan" aria-label="صوّر الكود">${ic("cam")}<span class="t">سكان</span></button></div>`;
+const sbar=()=>`<div class="sbar"><label class="in">${ic("search")}<input id="pq" type="search" autocomplete="off" enterkeyhint="search" placeholder="اسم المنتج أو الكود أو المقاس" aria-label="ابحث عن منتج"></label><button type="button" class="ib" data-a="pic" aria-label="ابحث بصورة البلاطة" title="ابحث بصورة البلاطة">${ic("cam2")}<span class="t">صورة</span></button><button type="button" class="ib" data-a="scan" aria-label="صوّر الكود">${ic("cam")}<span class="t">سكان</span></button></div>`;
 const scan=()=>{window.__scanCb=x=>{const y=x.k?x:byCode(x.code||x.raw);if(y)detail(y);else{st.q=x.raw||"";go("products");say("الكود غير موجود على الموقع حالياً")}};$("scanBtn").click()};
 const wait=f=>{if(TILES.length&&COL)f();else{let n=0;const w=setInterval(()=>{if((TILES.length&&COL)||++n>80){clearInterval(w);f()}},150)}};
+
+
+/* ---------- find a tile by photo: a small vision model runs in the browser (nothing is uploaded) and ranks our tiles by look ---------- */
+const ORT="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/";
+let tmP=null;
+const addJs=u=>new Promise((ok,no)=>{const e=document.createElement("script");e.src=u;e.onload=ok;e.onerror=no;document.head.appendChild(e)});
+const tmLoad=()=>tmP||(tmP=(async()=>{await addJs(ORT+"ort.wasm.min.js");ort.env.wasm.wasmPaths=ORT;ort.env.wasm.numThreads=1;
+  const[m,j]=await Promise.all([fetch("data/tilematch.onnx?v=1").then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}),fetch("data/tilematch.json?v=1").then(r=>r.json())]);
+  const s=await ort.InferenceSession.create(m,{executionProviders:["wasm"]}),b=atob(j.e),e=new Int8Array(b.length);for(let i=0;i<b.length;i++)e[i]=b.charCodeAt(i);
+  return{s,c:j.c,n:j.n,d:j.d,e}})().catch(e=>{tmP=null;throw e}));
+/* crop -> 224×224, halving in steps so fine veins are averaged and not skipped */
+function tmPix(im,r){let w=Math.max(1,Math.round(r[2])),h=Math.max(1,Math.round(r[3])),c=document.createElement("canvas");const k=Math.min(1,1792/Math.max(w,h));c.width=Math.max(1,w*k|0);c.height=Math.max(1,h*k|0);let g=c.getContext("2d");g.imageSmoothingQuality="high";g.drawImage(im,r[0],r[1],r[2],r[3],0,0,c.width,c.height);
+  while(c.width>448||c.height>448){const d=document.createElement("canvas");d.width=c.width>448?c.width>>1:c.width;d.height=c.height>448?c.height>>1:c.height;g=d.getContext("2d");g.imageSmoothingQuality="high";g.drawImage(c,0,0,d.width,d.height);c=d}
+  const d=document.createElement("canvas");d.width=d.height=224;g=d.getContext("2d",{willReadFrequently:true});g.imageSmoothingQuality="high";g.drawImage(c,0,0,224,224);return g.getImageData(0,0,224,224).data}
+async function tmFind(im,r){const M=await tmLoad(),p=tmPix(im,r),N=224*224,x=new Float32Array(N*6);let lum=0;
+  for(let i=0;i<N;i++){const y=i/224|0,q=i%224,k=q*224+(223-y);for(let c=0;c<3;c++){const v=p[i*4+c]/255;x[c*N+i]=v;x[(3+c)*N+k]=v;lum+=v}}
+  const o=(await M.s.run({x:new ort.Tensor("float32",x,[2,3,224,224])})).z.data,D=M.d,z=new Float32Array(D);let n=0;for(let i=0;i<D;i++){z[i]=o[i]+o[D+i];n+=z[i]*z[i]}n=Math.sqrt(n);
+  const R=[];let a=0;M.c.forEach((c,i)=>{let b=-1;for(let k=0;k<M.n[i];k++,a++){let s=0,l=0;const f=a*D;for(let t=0;t<D;t++){const v=M.e[f+t];s+=v*z[t];l+=v*v}s/=Math.sqrt(l)*n;if(s>b)b=s}R.push([c,b])});
+  return{L:R.sort((p,q)=>q[1]-p[1]),lum:lum/(N*3)}}
+window.__tmFind=tmFind;
+/* first guess for the frame: grow from the middle of the photo while the colour stays the same (a grout line is stepped over) */
+function tmBox(im){const k=120/Math.max(im.naturalWidth,im.naturalHeight),W=Math.max(8,im.naturalWidth*k|0),H=Math.max(8,im.naturalHeight*k|0),c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d",{willReadFrequently:true});g.imageSmoothingQuality="high";g.drawImage(im,0,0,W,H);const p=g.getImageData(0,0,W,H).data;
+  const av=(x0,y0,x1,y1)=>{let r=0,G=0,b=0,n=0;for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const i=(y*W+x)*4;r+=p[i];G+=p[i+1];b+=p[i+2];n++}return[r/n,G/n,b/n]};
+  let l=W*.42|0,r=W*.58|0,t=H*.42|0,o=H*.58|0;const m0=av(l,t,r,o),far=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]),on=[1,1,1,1];
+  const strip=(d,j)=>d===0?(l-j<0?null:av(l-j,t,l-j+1,o)):d===1?(r+j>W?null:av(r+j-1,t,r+j,o)):d===2?(t-j<0?null:av(l,t-j,r,t-j+1)):(o+j>H?null:av(l,o+j-1,r,o+j));
+  while(on.some(Boolean))for(let d=0;d<4;d++){if(!on[d])continue;let j=1;for(;j<=4;j++){const q=strip(d,j);if(!q){j=9;break}if(far(q,m0)<30)break}if(j>4){on[d]=0;continue}if(d===0)l-=j;else if(d===1)r+=j;else if(d===2)t-=j;else o+=j}
+  const px=(r-l)*.05,py=(o-t)*.05;let B=[(l+px)/W,(t+py)/H,(r-l-2*px)/W,(o-t-2*py)/H];return B[2]<.14||B[3]<.1?[.25,.25,.5,.5]:B}
+function photoS(){const s=sheet("imS",true,"ابحث بصورة البلاطة"),co=matchMedia("(pointer:coarse)").matches;SEL.clear();
+  setTimeout(()=>tmLoad().catch(()=>{}),50);
+  s.bd.innerHTML=`<p class="lead" id="imT" style="margin-top:0">صوّر البلاطة أو ارفع صورتها، ونطلع لك كودها أو أقرب البدائل من بلاطنا، حتى لو كانت من شركة ثانية.</p>
+   <div class="imb">${co?`<button type="button" class="big p" data-a="cam">${ic("cam2")}<span>صوّر البلاطة</span></button>`:""}<button type="button" class="big${co?"":" p"}" data-a="up">${ic("img")}<span>ارفع صورة</span></button></div>
+   <input type="file" accept="image/*" capture="environment" id="imC" hidden><input type="file" accept="image/*" id="imU" hidden>
+   <div id="imW" hidden><div class="imv"><img id="imI" alt="الصورة المرفوعة"><div class="imf" id="imF"><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div><p class="imn">حرّك الإطار وخله على البلاطة بس، بدون أثاث أو ظل.</p></div>
+   <div id="imX" aria-live="polite"></div>`;
+  s.ft.style.display="none";
+  const I=$("imI"),F=$("imF"),X=$("imX");let B=[.15,.15,.7,.7],run=0,res=null,flt={k:"",z:""},url="",tm=null;
+  const put=()=>{F.style.left=B[0]*100+"%";F.style.top=B[1]*100+"%";F.style.width=B[2]*100+"%";F.style.height=B[3]*100+"%"};
+  const xOf=c=>idx().find(x=>x.k==="tile"&&x.o.code===c),grp=x=>/^Ceramic .*Tile/i.test(x.name)?x.o.code:x.name;
+  const draw=()=>{if(!res)return;const all=res.L.map(([c,v])=>[xOf(c),v]).filter(a=>a[0]),kd=x=>x.o.src==="cer"?"cer":"por";
+    const Z=[...new Set(all.filter(([x])=>!flt.k||kd(x)===flt.k).map(([x])=>tSz(x.o)))].sort((a,b)=>parseFloat(a)-parseFloat(b)||parseFloat(a.split("×")[1])-parseFloat(b.split("×")[1]));if(flt.z&&!Z.includes(flt.z))flt.z="";
+    const seen=new Set(),L=[];for(const[x,v]of all){if(flt.k&&kd(x)!==flt.k||flt.z&&tSz(x.o)!==flt.z)continue;const g=grp(x);if(seen.has(g))continue;seen.add(g);L.push([x,v]);if(L.length>=12)break}
+    const top=all[0][1];
+    X.innerHTML=`<div class="imr"><b>${top>=.78?"أول النتائج غالباً هي نفسها":"أقرب الخيارات عندنا"}</b><small>${res.lum<.16&&top<.62?"الصورة غامقة، جرّب إضاءة أحسن. ":""}${top>=.78?"قارنها بالعينة قبل ما تأكد الكود.":"ما في تطابق مؤكد، هذي أقرب البدائل بالشكل واللون."}</small></div>
+     <div class="imk"><div class="fv" role="group" aria-label="الخامة">${[["","الكل"],["cer","سيراميك"],["por","بورسلان"]].map(([k,t])=>`<button type="button" data-k="${k}" aria-pressed="${flt.k===k}">${t}</button>`).join("")}</div>
+     <label class="dd"><select id="imZ" aria-label="المقاس"><option value="">كل المقاسات</option>${Z.map(z=>`<option value="${z}"${z===flt.z?" selected":""}>${z}</option>`).join("")}</select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9.5 6 6 6-6"/></svg></label></div><div class="pg" id="imG"></div>`;
+    const G=$("imG");L.forEach(([x,v])=>{const fv=faceV;faceV=1;const c=mkCard(x);faceV=fv;const t=v>=.78?["قريب جداً","a"]:v>=.62?["قريب","b"]:["ممكن","c"];c.querySelector(".tx").insertAdjacentHTML("afterbegin",`<u class="ims ${t[1]}">${t[0]}</u>`);G.append(c)});
+    X.querySelectorAll(".fv [data-k]").forEach(b=>b.onclick=()=>{flt.k=b.dataset.k;draw()});$("imZ").onchange=e=>{flt.z=e.target.value;draw()};
+    const foot=()=>{const K=L.filter(([x])=>SEL.has(key(x))).map(a=>a[0]),W=K.length?K:L.map(a=>a[0]);s.ft.style.display="";
+      s.ft.innerHTML=`<button type="button" class="big p" data-a="x">${ic("dl")}<span>${K.length?"صدّر المحدد":"صدّر الكل"}</span> <span>(${W.length})</span></button><button type="button" class="big" data-a="c">${ic("cart")}<span>أضف للسلة</span></button>`;
+      act(s.ft,{x:()=>exportS({items:W.map(x=>mkItem(x)),label:""}),c:()=>{let a=0;W.forEach(x=>{if(inC(key(x))<0){cart.push(mkItem(x));a++}});renderCart();say(`انضاف ${a} منتج للسلة`)}})};
+    G.addEventListener("click",()=>setTimeout(foot,0));foot()};
+  const go1=async()=>{const n=++run;if(!I.naturalWidth)return;const first=!tmP||!res;X.innerHTML=`<div class="imw"><i></i><span>${first?"جاري التحليل… أول مرة تاخذ ثواني":"جاري التحليل…"}</span></div>`;s.ft.style.display="none";
+    try{const W=I.naturalWidth,H=I.naturalHeight,r=await tmFind(I,[B[0]*W,B[1]*H,B[2]*W,B[3]*H]);if(n!==run)return;res=r;wait(draw);try{track("بحث بصورة: "+r.L[0][0])}catch(e){}}
+    catch(e){if(n!==run)return;console.error(e);X.innerHTML=`<div class="imr"><b>ما قدرنا نحلل الصورة</b><small>تأكد من النت وجرّب مرة ثانية.</small></div><button type="button" class="big" id="imR">جرّب مرة ثانية</button>`;$("imR").onclick=go1}};
+  const take=f=>{if(!f)return;if(f.type&&!/^image\//.test(f.type))return say("اختر ملف صورة");if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);SEL.clear();res=null;flt={k:"",z:""};
+    I.onload=()=>{$("imT").hidden=true;$("imW").hidden=false;try{B=tmBox(I)}catch(e){B=[.2,.2,.6,.6]}put();go1()};I.onerror=()=>{$("imW").hidden=true;X.innerHTML=`<div class="imr"><b>ما قدرنا نفتح الصورة</b><small>جرّب صورة JPG أو PNG، أو لقطة شاشة.</small></div>`};I.src=url};
+  act(s.bd,{cam:()=>$("imC").click(),up:()=>$("imU").click()});[$("imC"),$("imU")].forEach(q=>q.onchange=()=>{take(q.files[0]);q.value=""});
+  s.bd.ondragover=e=>e.preventDefault();s.bd.ondrop=e=>{e.preventDefault();take(e.dataTransfer.files[0])};
+  document.onpaste=e=>{if(s.el.hidden)return;const f=[...(e.clipboardData&&e.clipboardData.files||[])][0];if(f)take(f)};
+  let D=null;F.onpointerdown=e=>{e.preventDefault();const b=I.getBoundingClientRect();D={x:e.clientX,y:e.clientY,w:b.width,h:b.height,b:[...B],k:e.target.dataset.h||""};F.setPointerCapture(e.pointerId)};
+  F.onpointermove=e=>{if(!D)return;const dx=(e.clientX-D.x)/D.w,dy=(e.clientY-D.y)/D.h,b=D.b,m=.08,C=(v,a,z)=>Math.min(z,Math.max(a,v));
+    if(!D.k)B=[C(b[0]+dx,0,1-b[2]),C(b[1]+dy,0,1-b[3]),b[2],b[3]];
+    else{let l=b[0],t=b[1],r=l+b[2],o=t+b[3];if(D.k[1]==="w")l=C(l+dx,0,r-m);else r=C(r+dx,l+m,1);if(D.k[0]==="n")t=C(t+dy,0,o-m);else o=C(o+dy,t+m,1);B=[l,t,r-l,o-t]}put()};
+  F.onpointerup=F.onpointercancel=()=>{if(!D)return;D=null;clearTimeout(tm);tm=setTimeout(go1,250)};
+  s.open()}
 
 const gcard=g=>`<button type="button" class="gc" data-g="${g.k}" style="background-image:url('data/cat/${g.k}.jpg')"><span><b>${g.t}</b><small>${g.d}</small></span></button>`;
 const bindG=r=>r.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>nav(b.dataset.g,null));
 function vHome(){const F=LS.get("scc-files",[]);sh.innerHTML=`<div class="wrap"><h2>${CUSTOMER?`<span>هلا</span> <bdi>${esc(CUSTOMER.name.split(" ")[0])}</bdi>، <span>وش تبي تسوي؟</span>`:"وش تبي تسوي؟"}</h2><p class="lead">ابحث وحمّل المنتج مباشرة، أو جهّز كتالوج لعميلك.</p>${sbar()}
   <div class="home top2">${card("cat","file","جهّز كتالوج","اختر المقاس أو المنتجات وصدّر",1)}${card("co","brief","ملفات الشركة","التعريفي، التأهيل، الأداء المالي")}</div>
-  <div class="sec"><span>أقسام المنتجات</span><button type="button" class="lk" data-a="all">كل المنتجات</button></div><div class="gg">${GR.map(gcard).join("")}</div>
+  ${card("pic","cam2","ابحث بصورة البلاطة","صوّرها أو ارفعها، ونطلع لك الكود أو أقرب بديل").replace('class="hc','class="hc hpic')}<div class="sec"><span>أقسام المنتجات</span><button type="button" class="lk" data-a="all">كل المنتجات</button></div><div class="gg">${GR.map(gcard).join("")}</div>
   <div class="sec"><span>أدوات ثانية</span></div><div class="home sm">${card("des","cube","صمّم بيتك","شوف البلاط والأدوات على المكان")}${card("cols","grid","المجموعات","كل تصميم بكل مقاساته")}${card("paste","list","لصق أكواد","الصق قائمة أكواد وتنضاف مرة وحدة")}${card("prod","cal","مواعيد الإنتاج","خطة إنتاج الشهر")}${card("ai","chat","المساعد الذكي","اكتب وش تحتاج ويطلع لك الخيارات")}</div>
   ${F.length?`<div class="sec"><span>آخر ملفاتي</span><button type="button" class="lk" data-a="files">عرض الكل</button></div><div id="fl"></div>`:""}</div>`;
-  act(sh,{scan,cat:catS,co:companyS,all:()=>go("products"),des:()=>go("design"),cols:()=>go("collections"),paste:pasteS,prod:()=>window.openPT(),ai:()=>window.openAssistant(),files:filesS});bindG(sh);
+  act(sh,{scan,pic:photoS,cat:catS,co:companyS,all:()=>go("products"),des:()=>go("design"),cols:()=>go("collections"),paste:pasteS,prod:()=>window.openPT(),ai:()=>window.openAssistant(),files:filesS});bindG(sh);
   if(F.length)fileRows($("fl"),F.slice(0,3));
   const q=$("pq");q.onkeydown=e=>{if(e.key==="Enter"){st.q=q.value;go("products")}};q.oninput=()=>{if(q.value.trim().length>=2){st.q=q.value;st.g=st.s=null;go("products");const p=$("pq");p.focus();p.setSelectionRange(p.value.length,p.value.length)}}}
 
@@ -212,7 +277,7 @@ const catRow=()=>`<div class="fl" style="margin-top:4px">القسم</div><div cl
 const secVal=e=>{const[g,s]=e.target.value.split("|");return[g||null,s===""||s==null?null:+s]};
 const subImg=L=>{const x=L.find(q=>q.k!=="tile"&&(q.o.photo||q.o.img))||L[0];return cardSrc(x)[0]||x.img};
 function vProducts(){sh.innerHTML=`<div class="wrap"><div class="stick">${sbar()}</div><div id="pv"><p class="lead">جاري التحميل…</p></div><div class="fabx" id="fab" hidden></div></div>`;
-  act(sh,{scan});
+  act(sh,{scan,pic:photoS});
   const q=$("pq");q.value=st.q;let tm;q.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{st.q=q.value;paint2()},140)};
   let L=[],n=0,io=null;
   const crumbs=()=>{const g=gOf(st.g);return st.g?`<nav class="bc" aria-label="المسار"><button type="button" data-n="|">المنتجات</button><i>›</i>${st.s==null&&!st.l?`<b>${g.t}</b>`:`<button type="button" data-n="${g.k}|">${g.t}</button><i>›</i><b>${st.s>=0?g.s[st.s][0]:"الكل"}</b>`}</nav>`:""};
