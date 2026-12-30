@@ -108,7 +108,7 @@ function done(L,nm){if(!Array.isArray(L))L=[[L,nm]];const s=sheet("dnS",false,L.
 /* ---------- product details ---------- */
 let hdP=null;
 /* the tile on its own: best local file, and the shop's 1000 px photo where there is one */
-let FC={};fetch("data/faces.json?v=3").then(r=>r.json()).then(o=>{FC=o;if(view==="products"&&faceV&&$("pg"))vProducts.draw()}).catch(()=>{});
+let FC={};fetch("data/faces.json?v=4").then(r=>r.json()).then(o=>{FC=o;if(view==="products"&&faceV&&$("pg"))vProducts.draw()}).catch(()=>{});
 let faceV=LS.get("scc-face",0);
 const faceU=t=>FC[t.code]?NC(FC[t.code]):t.thumb;window.__faceU=faceU;const facRoom=t=>`data/nc/${t.code}_room.jpg`;window.__facRoom=facRoom;
 async function faceHd(t){const m=await (hdP=hdP||fetch("data/shop.json?v=2").then(r=>r.json()).catch(()=>({})));if(m[t.code]==null)return"";const h=new Image(),u=`https://shop.saudiceramics.com/media/catalog/product/${t.code[0]}/${t.code[1]}/${t.code}${m[t.code]}.jpg`;return new Promise(r=>{h.onload=()=>r(h.naturalWidth>500?u:"");h.onerror=()=>r("");h.src=u})}
@@ -194,7 +194,7 @@ const thOk=x=>{const T=st.f.th||[];if(x.k!=="tile")return true;const z=tSz(x.o),
 const filt=(L,skip)=>{if(nrm(st.q))return L;const D=FD();return L.filter(x=>D.every(([k,,g])=>k===skip||!st.f[k]||!st.f[k].length||(k==="th"?thOk(x):g(x).some(v=>st.f[k].includes(v)))))};
 function cardSrc(x){if(x.k!=="tile")return[x.k==="cat"?(x.o.photo||x.o.img):x.k==="stairs"?x.o.photo:x.o.photo||x.o.img,""];const t=x.o,f=famOf(t);
   if(f){const p=f.l==="Porcelain",m=p?f.im[t.code]||{}:null;const face=p?m.f:(f.fc||{})[t.code];return[NC(p?(m.t||f.t||m.r):(f.t||f.r)),(FC[t.code]||"").startsWith("hf_")?t.thumb:face?NC(face):t.thumb]}
-  if(t.src==="fac")return[facRoom(t),faceU(t)];return[`data/th/${t.tpf||t.src+"_"+t.page}.jpg`,t.tpf?"":t.thumb]}
+  if(t.src==="fac")return[facRoom(t),faceU(t)];return[`data/th/${t.tpf||t.src+"_"+t.page}.jpg?v=3`,t.tpf?"":t.thumb]}
 function paintCard(c,on){c.classList.toggle("on",on);const b=c.querySelector(".ad");b.innerHTML=`<i class="cb">${on?ic("check"):""}</i><span>${on?"محدد":"حدد"}</span>`;b.setAttribute("aria-pressed",String(on))}
 function mkCard(x){const k=key(x),t=x.k==="tile"?x.o:null,V=t&&faceV,[a,b]=V?[faceU(t),""]:cardSrc(x),c=mk("div","pc"+(V?" tv":"")+(t?" tile":"")+(t&&t.tpf&&!famOf(t)?" bk":""));c.dataset.k=k;const mz=t?[...new Set(sibs(t).map(q=>tSz(q)))]:[];
   const r=t?Math.max(+t.w,+t.h)/Math.min(+t.w,+t.h):1;
