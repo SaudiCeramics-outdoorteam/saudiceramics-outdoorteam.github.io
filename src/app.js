@@ -80,10 +80,11 @@ function divPage(s,i,n){const t=s.tile,H=s.L.find(q=>q._hero&&!q._white)||null,i
 window.__pno=(el,i,n)=>{const b=el.querySelector(".pbar");if(b)b.insertAdjacentHTML("beforeend",`<span class="pgn" dir="ltr">${i} / ${n}</span>`)};
 /* one tap: photo + specs + datasheet of one product */
 async function quick(x,what){const it=mkItem(x),base=clean(`${it.name.replace(/^Ceramic (Wall|Floor) Tile /,"Ceramic Tile ")} ${itemKey(it)}`);setBusy("جاري تجهيز ملف المنتج…");let bl,nm;
-  try{if(what==="img"){await enrich(it);const u=await hiURL((it.tile&&colRoom(it.tile))||it.photo||it.thumb);bl=await (await fetch(u)).blob();nm=base+(bl.type==="image/png"?".png":".jpg")}
+  try{if(what==="face"){bl=await (await fetch(faceU(it.tile))).blob();nm=base+" tile.jpg"}
+    else if(what==="img"){await enrich(it);const u=await hiURL((it.tile&&colRoom(it.tile))||it.photo||it.thumb);bl=await (await fetch(u)).blob();nm=base+(bl.type==="image/png"?".png":".jpg")}
     else{const c=CLIENT;CLIENT=null;try{bl=await buildFile([it],what==="ds"?{sheets:true}:{photos:true,sheets:true,quick:true})}finally{CLIENT=c}nm=(what==="ds"?"Datasheet ":"")+base+".pdf"}
     if(!bl){setBusy();say("ما في داتا شيت لهذا المنتج");return}
-    setBusy();await saveBlob(bl,nm);done(bl,nm);try{track((what==="img"?"تحميل صورة: ":what==="ds"?"تحميل داتا شيت: ":"تحميل منتج: ")+it.code)}catch(e){}
+    setBusy();await saveBlob(bl,nm);done(bl,nm);try{track((what==="img"||what==="face"?"تحميل صورة: ":what==="ds"?"تحميل داتا شيت: ":"تحميل منتج: ")+it.code)}catch(e){}
   }catch(e){setBusy();console.error(e);say("ما قدرنا نجهز الملف، حاول مرة ثانية")}}
 
 /* ---------- sheets ---------- */
@@ -104,6 +105,11 @@ function done(L,nm){if(!Array.isArray(L))L=[[L,nm]];const s=sheet("dnS",false,L.
 
 /* ---------- product details ---------- */
 let hdP=null;
+/* the tile on its own: best local file, and the shop's 1000 px photo where there is one */
+let FC={};fetch("data/faces.json?v=2").then(r=>r.json()).then(o=>{FC=o;if(view==="products"&&faceV&&$("pg"))vProducts.draw()}).catch(()=>{});
+let faceV=LS.get("scc-face",0);
+const faceU=t=>FC[t.code]?NC(FC[t.code]):t.thumb;window.__faceU=faceU;
+async function faceHd(t){const m=await (hdP=hdP||fetch("data/shop.json?v=1").then(r=>r.json()).catch(()=>({})));if(m[t.code]==null)return"";const h=new Image(),u=`https://shop.saudiceramics.com/media/catalog/product/${t.code[0]}/${t.code[1]}/${t.code}${m[t.code]}.jpg`;return new Promise(r=>{h.onload=()=>r(h.naturalWidth>500?u:"");h.onerror=()=>r("");h.src=u})}
 async function detail(x){const it=mkItem(x),t=it.tile,s=sheet("dtS",true,"تفاصيل المنتج"),k=key(x);try{track("تفاصيل منتج: "+it.code)}catch(e){}
   const rows=(t?tileSpec(t):[].concat(it.spec||[],it.full||[])).filter(r=>r&&r[1]!=null&&r[1]!==""&&r[1]!=="-"&&r[1]!=="—");
   const sib=t?sibs(t):[];
@@ -111,17 +117,18 @@ async function detail(x){const it=mkItem(x),t=it.tile,s=sheet("dtS",true,"تفا
    <div class="d2"><h2>${esc(it.name)}</h2><div class="cd2"><button type="button" id="dtC">نسخ الكود</button><span>${esc(String(it.code))}</span></div>
    ${sib.length>1?`<div class="fl">نفس التصميم بمقاسات ثانية</div><div class="fchips">${sib.map(q=>`<button type="button" data-c="${q.code}" aria-pressed="${q===t}"><bdi dir="ltr">${tSize(q)}</bdi>${q.app==="Wall"?" جدار":q.app==="Floor"?" أرضية":""}</button>`).join("")}</div>`:""}
    <table class="sp2">${rows.map(([a,b])=>`<tr><td>${esc(String(a))}</td><td><bdi>${esc(String(b))}</bdi></td></tr>`).join("")}</table></div><div id="dtD"></div></div>`;
-  const foot=()=>{const on=inC(k)>=0;s.ft.innerHTML=`<button type="button" class="big p" data-a="q">${ic("dl")}تحميل المنتج PDF</button><button type="button" class="big" data-a="c">${ic(on?"check":"plus")}${on?"بالسلة":"أضف للسلة"}</button><div style="flex:1 0 100%;display:flex;gap:4px;justify-content:space-around;flex-wrap:wrap"><button type="button" class="lk" data-a="ds">الداتا شيت فقط</button><button type="button" class="lk" data-a="img">الصورة فقط</button>${x.k==="stairs"||x.k==="tile"||x.k==="bathing"||BCATS.some(b=>b[0]===catKey(x))||["basin"].includes(catKey(x))?'<button type="button" class="lk" data-a="3d">شوفه على البيت</button>':""}</div>`;
+  const foot=()=>{const on=inC(k)>=0;s.ft.innerHTML=`<button type="button" class="big p" data-a="q">${ic("dl")}تحميل المنتج PDF</button><button type="button" class="big" data-a="c">${ic(on?"check":"plus")}${on?"بالسلة":"أضف للسلة"}</button><div style="flex:1 0 100%;display:flex;gap:4px;justify-content:space-around;flex-wrap:wrap"><button type="button" class="lk" data-a="ds">الداتا شيت فقط</button>${t?`<button type="button" class="lk" data-a="face">صورة البلاطة</button>`:""}<button type="button" class="lk" data-a="img">${t?"صورة المكان":"الصورة فقط"}</button>${x.k==="stairs"||x.k==="tile"||x.k==="bathing"||BCATS.some(b=>b[0]===catKey(x))||["basin"].includes(catKey(x))?'<button type="button" class="lk" data-a="3d">شوفه على البيت</button>':""}</div>`;
     const on2=(a,f)=>{const b=s.ft.querySelector(`[data-a="${a}"]`);if(b)b.onclick=f};
-    on2("q",()=>quick(x));on2("ds",()=>quick(x,"ds"));on2("img",()=>quick(x,"img"));on2("c",()=>{toggle(x);foot()});
+    on2("q",()=>quick(x));on2("ds",()=>quick(x,"ds"));on2("img",()=>quick(x,"img"));on2("face",()=>quick(x,"face"));on2("c",()=>{toggle(x);foot()});
     on2("3d",()=>{openS.forEach(q=>q.hidden=true);openS=[];go("design");window.__open(x)})};foot();
   $("dtC").onclick=()=>{const c=String(it.code);(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>say("انتسخ الكود"),()=>say(c))};
   s.bd.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{const y=byCode(b.dataset.c);if(y)detail(y)});
   if($("dtS").hidden)s.open();else s.bd.scrollTop=0;
-  await enrich(it);if(!s.bd.querySelector("#dtG"))return;const G=t&&colImgs(t).length?colImgs(t).slice(0,2).map(a=>a[1]):[it.photo||it.thumb];
-  const fc=t&&famOf(t)&&(famOf(t).fc||{})[t.code];if(fc)G.push(NC(fc));else if(t&&famOf(t)&&(famOf(t).im||{})[t.code]&&famOf(t).im[t.code].f)G.push(NC(famOf(t).im[t.code].f));
-  const hd=t&&(await (hdP=hdP||fetch("data/shop.json?v=1").then(r=>r.json()).catch(()=>({}))))[t.code];if(!$("dtG"))return;const face=G.length>1&&t?G.length-1:-1;
-  const g=$("dtG");g.className="gal2"+(G.length>1?" multi":"");g.innerHTML=G.map((u,i)=>`<img alt="${esc(it.name)}" src="${u}" class="${i===face?"fce":t&&G.length>1?"cv":""}">`).join("")+(hd!=null&&face<0?`<img alt="${esc(it.name)}" class="fce" src="${t.thumb}">`:"");if(hd!=null){const f=g.querySelector(".fce"),h=new Image();h.onload=()=>{if(h.naturalWidth>500){f.src=h.src;f.classList.add("hd")}};h.src=`https://shop.saudiceramics.com/media/catalog/product/${t.code[0]}/${t.code[1]}/${t.code}${hd}.jpg`;if(face<0)g.classList.add("multi")}g.scrollLeft=0;g.querySelectorAll("img").forEach(m=>m.onclick=()=>zoom(m.src,it.name));
+  await enrich(it);if(!s.bd.querySelector("#dtG"))return;const P=t?colImgs(t):[],G=t?[["بالمكان",(P[0]||[])[1]||it.photo||it.thumb,"cv"],["البلاطة",faceU(t),"fce"],...(P[1]&&P[1][0]==="عن قرب"?[["عن قرب",P[1][1],"cv"]]:[])]:[["",it.photo||it.thumb,""]];
+  const g=$("dtG");g.className="dtg";let cur=t&&faceV?1:0;
+  const pic=()=>{const[,u,c]=G[cur];g.innerHTML=`<button type="button" class="dtm ${c}" aria-label="تكبير الصورة"><img alt="${esc(it.name)}" src="${u}"></button>${G.length>1?`<div class="dth">${G.map(([l,v,c2],i)=>`<button type="button" data-p="${i}" aria-pressed="${i===cur}"><i class="${c2}"><img alt="" src="${v}"></i><span>${l}</span></button>`).join("")}</div>`:""}`;
+    g.querySelector(".dtm").onclick=()=>zoom(G[cur][1],it.name);g.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{cur=+b.dataset.p;pic()})};pic();
+  if(t)faceHd(t).then(u=>{if(u&&g.isConnected){G[1][1]=u;pic()}});
   const D=sheetsOf(it);$("dtD").innerHTML=D.length?`<div class="fl">الداتا شيت (${D.length})</div><div class="dsr">${D.map((d,i)=>`<button type="button" data-z="${i}" aria-label="صفحة ${i+1}"><img alt="" src="${d}"></button>`).join("")}</div>`:"";
   $("dtD").querySelectorAll("button").forEach(b=>b.onclick=async()=>zoom(await hiURL(D[+b.dataset.z]),it.name))}
 function toggle(x){const k=key(x),i=inC(k);if(i>=0){cart.splice(i,1);renderCart();say("انحذف من السلة")}else{cart.push(mkItem(x));renderCart();say("انضاف للسلة")}
@@ -186,7 +193,7 @@ function cardSrc(x){if(x.k!=="tile")return[x.k==="cat"?(x.o.photo||x.o.img):x.k=
   if(f){const p=f.l==="Porcelain",m=p?f.im[t.code]||{}:null;const face=p?m.f:(f.fc||{})[t.code];return[NC(p?(m.t||f.t||m.r):(f.t||f.r)),face?NC(face):t.thumb]}
   if(t.src==="fac")return[t._p.photo||t._p.thumb,""];return[`data/th/${t.tpf||t.src+"_"+t.page}.jpg`,t.tpf?"":t.thumb]}
 function paintCard(c,on){c.classList.toggle("on",on);const b=c.querySelector(".ad");b.innerHTML=`<i class="cb">${on?ic("check"):""}</i><span>${on?"محدد":"حدد"}</span>`;b.setAttribute("aria-pressed",String(on))}
-function mkCard(x){const k=key(x),t=x.k==="tile"?x.o:null,[a,b]=cardSrc(x),c=mk("div","pc"+(t?" tile":"")+(t&&t.tpf&&!famOf(t)?" bk":""));c.dataset.k=k;
+function mkCard(x){const k=key(x),t=x.k==="tile"?x.o:null,V=t&&faceV,[a,b]=V?[faceU(t),""]:cardSrc(x),c=mk("div","pc"+(V?" tv":"")+(t?" tile":"")+(t&&t.tpf&&!famOf(t)?" bk":""));c.dataset.k=k;
   const r=t?Math.max(+t.w,+t.h)/Math.min(+t.w,+t.h):1;
   c.innerHTML=`<button type="button" class="op"><span class="im"><img alt="" loading="lazy" src="${a||x.img}">${b?`<span class="fc" style="aspect-ratio:${r.toFixed(2)};background-image:url('${b}')"></span>`:""}${t?`<em><bdi dir="ltr">${tSz(t)}</bdi> · <bdi>${t.t}</bdi> سم</em>`:""}</span><span class="tx"><b dir="auto">${esc(t?t.name:x.name)}</b><small>${esc(k)}</small></span></button><div class="pca"><button type="button" class="dl" aria-label="تحميل المنتج">${ic("dl")}تحميل</button><button type="button" class="ad"></button></div>`;
   c.querySelector(".op").onclick=()=>detail(x);c.querySelector(".dl").onclick=()=>quick(x);c.querySelector(".ad").onclick=()=>{SEL.has(k)?SEL.delete(k):SEL.set(k,x);paintCard(c,SEL.has(k));fab();const pa=$("pa");if(pa&&pa._s)pa._s()};paintCard(c,SEL.has(k));return c}
@@ -207,11 +214,11 @@ function vProducts(){sh.innerHTML=`<div class="wrap"><div class="stick">${sbar()
   let L=[],n=0,io=null;
   const crumbs=()=>{const g=gOf(st.g);return st.g?`<nav class="bc" aria-label="المسار"><button type="button" data-n="|">المنتجات</button><i>›</i>${st.s==null&&!st.l?`<b>${g.t}</b>`:`<button type="button" data-n="${g.k}|">${g.t}</button><i>›</i><b>${st.s>=0?g.s[st.s][0]:"الكل"}</b>`}</nav>`:""};
   const bindN=()=>$("pv").querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{const[g,s]=b.dataset.n.split("|");nav(g||null,s===""?null:+s)});
-  const list=()=>{const s=!!nrm(st.q);$("pv").innerHTML=`${s?"":crumbs()}<div class="crw"${s?" hidden":""}>${s?"":secSel()}<button type="button" class="ib" id="pf">${ic("filter")}<span>تصفية</span></button></div><div class="cnt"><span id="pn"></span><span><button type="button" class="lk" id="pa"></button></span></div><div class="pg" id="pg"></div><div class="more" id="pm"></div>`;
+  const list=()=>{const s=!!nrm(st.q);$("pv").innerHTML=`${s?"":crumbs()}<div class="crw"${s?" hidden":""}>${s?"":secSel()}<button type="button" class="ib" id="pf">${ic("filter")}<span>تصفية</span></button></div><div class="cnt"><span id="pn"></span><span class="fv" id="fv" hidden><button type="button" data-v="0">بالمكان</button><button type="button" data-v="1">البلاطة لحالها</button></span><span><button type="button" class="lk" id="pa"></button></span></div><div class="pg" id="pg"></div><div class="more" id="pm"></div>`;
     bindN();const pc=$("pc");if(pc)pc.onchange=e=>nav(...secVal(e));$("pf").onclick=()=>filterS();draw()};
   const add=()=>{const pg=$("pg");if(!pg)return;const f=document.createDocumentFragment();L.slice(n,n+24).forEach(x=>f.appendChild(mkCard(x)));n+=24;pg.appendChild(f);if(n>=L.length&&io)io.disconnect()};
   const draw=()=>{const pg=$("pg");if(!pg)return;if(io)io.disconnect();L=filt(pool());n=0;pg.innerHTML="";const nf=Object.values(st.f).filter(a=>a&&a.length).length;$("pf").setAttribute("aria-pressed",String(!!nf));$("pf").querySelector("span").textContent=nf?`تصفية (${nf})`:"تصفية";
-    $("pn").innerHTML=`<b>${L.length}</b> <span>منتج</span>`;shown=L;const pa=$("pa");pa.hidden=!L.length;pa._s=()=>{const all=L.every(x=>SEL.has(key(x)));pa.textContent=all?"إلغاء التحديد":"تحديد الكل";pa._a=all};pa._s();
+    $("pn").innerHTML=`<b>${L.length}</b> <span>منتج</span>`;{const fv=$("fv");fv.hidden=!L.some(x=>x.k==="tile");fv.querySelectorAll("button").forEach(b=>{b.setAttribute("aria-pressed",String(+b.dataset.v===+faceV));b.onclick=()=>{faceV=+b.dataset.v;LS.set("scc-face",faceV);draw()}})}shown=L;const pa=$("pa");pa.hidden=!L.length;pa._s=()=>{const all=L.every(x=>SEL.has(key(x)));pa.textContent=all?"إلغاء التحديد":"تحديد الكل";pa._a=all};pa._s();
     pa.onclick=()=>{L.forEach(x=>pa._a?SEL.delete(key(x)):SEL.set(key(x),x));pg.querySelectorAll(".pc").forEach(c=>paintCard(c,SEL.has(c.dataset.k)));pa._s();fab()};
     if(!L.length)pg.innerHTML=`<div class="empty2" style="grid-column:1/-1">ما لقينا منتج بهذا الاسم أو الكود.<br>جرّب جزء من الكود أو المقاس فقط، مثل 60×120.</div>`;else{add();io=new IntersectionObserver(e=>{if(e[0].isIntersecting)add()},{root:sh,rootMargin:"600px"});io.observe($("pm"))}fab()};
   const paint2=()=>{if(!$("pv"))return;shown=[];if(nrm(st.q))return list();
