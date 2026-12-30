@@ -159,3 +159,5 @@ body.en #sh,body.en #bn,body.en .scrim{direction:ltr}body.en .pc .tx small,body.
 .cr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.cr button{display:flex;flex-direction:column;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:12px;background:var(--solid);color:var(--fg);padding:4px 3px 7px;cursor:pointer;font:inherit}.cr i{width:100%;aspect-ratio:1.2;border-radius:8px;background-size:cover;background-position:center}.cr b{font-size:12px;line-height:1.35;font-weight:600;min-height:2.7em;display:flex;align-items:center;text-align:center}.cr button[aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:#fff}
 .sgh{grid-column:1/-1;font-weight:700;font-size:16px;margin:10px 0 -2px}
 .sc.all{grid-column:1/-1;min-height:0!important;flex-direction:row;gap:10px;padding:14px}.sc.all svg{width:24px;height:24px;margin:0}
+.th1{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;background:var(--accent-soft);font:600 14px var(--body)}
+.th1{gap:4px}.pc .im em{direction:rtl!important}body.en .pc .im em{direction:ltr!important}
