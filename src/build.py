@@ -1,10 +1,11 @@
-"""beta.html = index.html + the new shell (src/beta.css, src/beta.js). Run from the site root: python3 src/build_beta.py"""
-s=open('index.html',encoding='utf-8').read()
+"""index.html = classic.html (products, 3D, PDF engine) + the app shell (src/app.css, src/app.js).
+Edit those three files, never index.html. Run from the site root: python3 src/build.py"""
+s=open('classic.html',encoding='utf-8').read()
 def R(a,b,n=1):
     global s
     assert s.count(a)==n,(s.count(a),a[:90]);s=s.replace(a,b)
-i=s.index('<div id="app">');s=s[:i]+'<style>\n'+open('src/beta.css',encoding='utf-8').read()+'</style>\n'+s[i:]
-R('}\n\npaint();\n})();','}\n\npaint();\n'+open('src/beta.js',encoding='utf-8').read()+'})();')
+i=s.index('<div id="app">');s=s[:i]+'<style>\n'+open('src/app.css',encoding='utf-8').read()+'</style>\n'+s[i:]
+R('}\n\npaint();\n})();','}\n\npaint();\n'+open('src/app.js',encoding='utf-8').read()+'})();')
 # staff member signs in once; the customer is entered at export
 s=s.replace('"scc-customer"','"scc-emp"')
 R('let CUSTOMER=null;try','let CLIENT=null,CUSTOMER=null;try')
@@ -13,6 +14,8 @@ R('whoBtn.textContent=`${CUSTOMER.name} · ${CUSTOMER.phone}`','whoBtn.textConte
 R('<h2>شطّب بيتك وأنت مرتاح مع الخزف السعودي</h2>\n      <p>اختر منتجاتك على بيتك ثلاثي الأبعاد، واحصل على كتالوج بالمنتجات والكميات. نبدأ ببياناتك عشان نجهز الكتالوج باسمك.</p>','<h2>تسجيل دخول الموظف</h2>\n      <p>اسمك ورقمك يطلعون بالملفات كموظف مسؤول. اسم العميل تضيفه وقت التصدير.</p>')
 R('<label for="gName">الاسم<input','<label for="gName">اسم الموظف<input');R('type="submit">ابدأ التصميم<','type="submit">دخول<')
 R('اكتب اسمك عشان نجهز الكتالوج باسمك.";err','اكتب اسمك.";err')
+# a customer opening a shared design is not asked for a staff sign-in
+R('showWho();if(!CUSTOMER)openGate();','showWho();if(!CUSTOMER&&!/[#&]s=/.test(location.hash))openGate();')
 # names inside the PDF
 R('<span>فريق المبيعات الخارجية · Outdoor Team</span>${CUSTOMER?`<span>العميل: ${esc(CUSTOMER.name)} · <span dir="ltr">${esc(CUSTOMER.phone)}</span></span>`:""}</div>`;',
   '${CLIENT?`<span>العميل: ${esc(CLIENT.name)}${CLIENT.phone?` · <bdi dir="ltr">${esc(CLIENT.phone)}</bdi>`:""}</span>`:"<span>فريق المبيعات الخارجية</span>"}${CUSTOMER?`<span>الموظف المسؤول: ${esc(CUSTOMER.name)} · <bdi dir="ltr">${esc(CUSTOMER.phone)}</bdi></span>`:""}</div>`;')
@@ -41,4 +44,4 @@ en={"الرئيسية":"Home","المنتجات":"Products","صمّم بيتك":
 import json,re
 have=set(re.findall(r'"([^"]+)":',s[s.index('const D={'):s.index('const PH=[[')]))
 R('const D={','const D={'+''.join(f'{json.dumps(k,ensure_ascii=False)}:{json.dumps(v,ensure_ascii=False)},' for k,v in en.items() if k not in have))
-open('beta.html','w',encoding='utf-8').write(s);print('beta.html',len(s))
+open('index.html','w',encoding='utf-8').write(s);print('index.html',len(s))
