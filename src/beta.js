@@ -105,7 +105,7 @@ const bn=mk("nav");bn.id="bn";bn.setAttribute("aria-label","القائمة ال�
 bn.innerHTML=[["home","home","الرئيسية"],["products","grid","المنتجات"],["design","cube","صمّم بيتك"],["cart","cart","السلة"],["more","menu","المزيد"]].map(([v,i,l])=>`<button type="button" data-v="${v}">${ic(i)}<span>${l}</span>${v==="cart"?'<i class="bdg" id="bdg" style="font-style:normal" hidden></i>':""}</button>`).join("");document.body.appendChild(bn);
 bn.querySelectorAll("button").forEach(b=>b.onclick=()=>go(b.dataset.v));
 let view="";const st={cat:"cer",q:"",f:{}};
-function go(v,back){view=v;if(!back)history.pushState({v,s:0},"");if(!back){openS.forEach(q=>q.hidden=true);openS=[]}
+function go(v,back){if(v==="design"&&NO3D){say("جهازك ما يدعم العرض ثلاثي الأبعاد");if(view)return;v="home"}view=v;if(!back)history.pushState({v,s:0},"");if(!back){openS.forEach(q=>q.hidden=true);openS=[]}
   bn.querySelectorAll("button").forEach(b=>b.setAttribute("aria-current",String(b.dataset.v===(v==="collections"?"products":v))));
   sh.hidden=v==="design";window.__pause3d=v!=="design";sh.innerHTML="";sh.scrollTop=0;
   if(v!=="design")(({home:vHome,products:vProducts,cart:vCart,more:vMore,collections:vCols})[v]||vHome)()}

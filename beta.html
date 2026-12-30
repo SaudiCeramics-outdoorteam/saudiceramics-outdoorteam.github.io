@@ -505,7 +505,9 @@ const ZONES={
 
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const stage=document.getElementById("stage");
-const renderer=new THREE.WebGLRenderer({antialias:true});
+let NO3D=false;const renderer=(()=>{try{return new THREE.WebGLRenderer({antialias:true})}catch(e){NO3D=true;
+  THREE.PMREMGenerator=function(){return{fromScene:()=>({texture:null}),fromEquirectangular:()=>({texture:null}),dispose(){}}};
+  return{domElement:document.createElement("canvas"),shadowMap:{},info:{render:{},memory:{}},capabilities:{getMaxAnisotropy:()=>1,isWebGL2:false,maxTextureSize:2048},setPixelRatio(){},getPixelRatio:()=>1,setSize(){},setClearColor(){},setAnimationLoop(){},render(){},setRenderTarget(){},getContext:()=>null,compile(){},dispose(){},getSize:v=>v}}})();
 renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<760?1.5:2));
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -3128,7 +3130,7 @@ const bn=mk("nav");bn.id="bn";bn.setAttribute("aria-label","القائمة ال�
 bn.innerHTML=[["home","home","الرئيسية"],["products","grid","المنتجات"],["design","cube","صمّم بيتك"],["cart","cart","السلة"],["more","menu","المزيد"]].map(([v,i,l])=>`<button type="button" data-v="${v}">${ic(i)}<span>${l}</span>${v==="cart"?'<i class="bdg" id="bdg" style="font-style:normal" hidden></i>':""}</button>`).join("");document.body.appendChild(bn);
 bn.querySelectorAll("button").forEach(b=>b.onclick=()=>go(b.dataset.v));
 let view="";const st={cat:"cer",q:"",f:{}};
-function go(v,back){view=v;if(!back)history.pushState({v,s:0},"");if(!back){openS.forEach(q=>q.hidden=true);openS=[]}
+function go(v,back){if(v==="design"&&NO3D){say("جهازك ما يدعم العرض ثلاثي الأبعاد");if(view)return;v="home"}view=v;if(!back)history.pushState({v,s:0},"");if(!back){openS.forEach(q=>q.hidden=true);openS=[]}
   bn.querySelectorAll("button").forEach(b=>b.setAttribute("aria-current",String(b.dataset.v===(v==="collections"?"products":v))));
   sh.hidden=v==="design";window.__pause3d=v!=="design";sh.innerHTML="";sh.scrollTop=0;
   if(v!=="design")(({home:vHome,products:vProducts,cart:vCart,more:vMore,collections:vCols})[v]||vHome)()}
