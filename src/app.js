@@ -108,7 +108,7 @@ function done(L,nm){if(!Array.isArray(L))L=[[L,nm]];const s=sheet("dnS",false,L.
 /* ---------- product details ---------- */
 let hdP=null;
 /* the tile on its own: best local file, and the shop's 1000 px photo where there is one */
-let FC={};fetch("data/faces.json?v=4").then(r=>r.json()).then(o=>{FC=o;if(view==="products"&&faceV&&$("pg"))vProducts.draw()}).catch(()=>{});
+let FC={};fetch("data/faces.json?v=5").then(r=>r.json()).then(o=>{FC=o;if(view==="products"&&faceV&&$("pg"))vProducts.draw()}).catch(()=>{});
 let faceV=LS.get("scc-face",0);
 const faceU=t=>FC[t.code]?NC(FC[t.code]):t.thumb;window.__faceU=faceU;const facRoom=t=>`data/nc/${t.code}_room.jpg`;window.__facRoom=facRoom;
 async function faceHd(t){const m=await (hdP=hdP||fetch("data/shop.json?v=2").then(r=>r.json()).catch(()=>({})));if(m[t.code]==null)return"";const h=new Image(),u=`https://shop.saudiceramics.com/media/catalog/product/${t.code[0]}/${t.code[1]}/${t.code}${m[t.code]}.jpg`;return new Promise(r=>{h.onload=()=>r(h.naturalWidth>500?u:"");h.onerror=()=>r("");h.src=u})}

@@ -1140,7 +1140,7 @@ fetch("data/col.json?v=6").then(r=>r.json()).then(d=>{COL=d;(typeof TILES!=="und
 const famOf=t=>{const c=t&&COL&&COL.c[t.code];return c?COL.f[c[0]]:null};
 const zoneOk=(x,z)=>!z||[].concat(TZ[z].list||z).some(q=>(x.zones||[]).includes(q));
 const area=x=>(+x.w||0)*(+x.h||0);
-function sibs(t,z){const f=famOf(t);if(!f)return[t];const L=TILES.filter(x=>x.src!=="fac"&&f.it.some(r=>r[0]===x.code)&&zoneOk(x,z));if(!L.includes(t))L.push(t);return L.sort((a,b)=>area(b)-area(a)||(+a.t)-(+b.t))}
+const _nk=x=>/tile/i.test(x.name)?"":x.name.toLowerCase().replace(/è/g,"e").replace("creme","cream").trim();function sibs(t,z){const f=famOf(t),k=_nk(t);if(!f&&!k)return[t];const L=TILES.filter(x=>x.src!=="fac"&&((f&&f.it.some(r=>r[0]===x.code))||(k&&t.src!=="fac"&&_nk(x)===k))&&zoneOk(x,z));if(!L.includes(t))L.push(t);return L.sort((a,b)=>area(b)-area(a)||(+a.t)-(+b.t))}
 const nSz=(t,z)=>new Set(sibs(t,z).map(x=>tSize(x))).size;
 const colImgs=t=>{const f=famOf(t);if(!f)return[];const L=[];
   if(f.l==="Porcelain"){const m=f.im[t.code]||{};if(m.r)L.push(["الغرفة",m.r]);if(m.d)L.push(["عن قرب",m.d]);if(m.f)L.push(["وجه البلاطة",m.f])}
