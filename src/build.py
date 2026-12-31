@@ -61,6 +61,7 @@ import json,re
 en.update({k:v for k,v in json.load(open('src/en_extra.json',encoding='utf-8')).items() if k not in en})
 have=set(re.findall(r'"([^"]+)":',s[s.index('const D={'):s.index('const PH=[[')]))
 R('const D={','const D={'+''.join(f'{json.dumps(k,ensure_ascii=False)}:{json.dumps(v,ensure_ascii=False)},' for k,v in en.items() if k not in have))
+R('/*EN_FULL*/{}',json.dumps(json.load(open('src/en_full.json',encoding='utf-8')),ensure_ascii=False,separators=(',',':')))
 open('index.html','w',encoding='utf-8').write(s);print('index.html',len(s))
 
 # the demo runs the real server file on invented data
