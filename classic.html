@@ -1126,7 +1126,7 @@ function tileSpec(t){const p=t.pack||{},num=v=>String(v||"").replace(/,/g,"");re
 /* official datasheets supplied by Saudi Ceramics, keyed by type|size|thickness (one sheet covers every design of that spec) */
 const dsKey=t=>`${t.src==="fac"?"por":t.src}|${Math.min(+t.w,+t.h)}x${Math.max(+t.w,+t.h)}|${(+t.t).toFixed(1)}`;
 async function officialDS(t){try{const d=await getChunk("ds_0");return d[dsKey(t)]||null}catch(e){return null}}
-const tpURL=t=>`data/tp/${t.tpf||t.src+"_"+t.page}.jpg?v=4`;
+const tpURL=t=>`data/tp/${t.tpf||t.src+"_"+t.page}.jpg?v=5`;
 const tSize=t=>`${+t.w}×${+t.h}`,tSizeFull=t=>`المقاس ${+t.w}×${+t.h} سم · السماكة ${t.t} سم`;
 async function pageImg(t){if(t.src==="fac")return{sheet:SHEETS["t"+t.code],photo:t._p.photo};
   if(!t._photo&&t.tp)t._photo=tpURL(t);
