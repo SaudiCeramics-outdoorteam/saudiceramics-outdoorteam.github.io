@@ -5,7 +5,7 @@ def R(a,b,n=1):
     global s
     assert s.count(a)==n,(s.count(a),a[:90]);s=s.replace(a,b)
 i=s.index('<div id="app">');s=s[:i]+'<style>\n'+open('src/app.css',encoding='utf-8').read()+'</style>\n'+s[i:]
-R('}\n\npaint();\n})();','}\n\npaint();\n'+open('src/app.js',encoding='utf-8').read().replace('/* ---------- start ---------- */',open('src/ai.js',encoding='utf-8').read()+'\n/* ---------- start ---------- */')+'})();')
+R('}\n\npaint();\n})();','}\n\npaint();\n'+open('src/app.js',encoding='utf-8').read().replace('/* ---------- start ---------- */',open('src/ai.js',encoding='utf-8').read()+open('src/crm.js',encoding='utf-8').read()+'\n/* ---------- start ---------- */')+'})();')
 # staff member signs in once; the customer is entered at export
 s=s.replace('"scc-customer"','"scc-emp"')
 R('let CUSTOMER=null;try','let CLIENT=null,CUSTOMER=null;try')
@@ -15,7 +15,7 @@ R('<h2>شطّب بيتك وأنت مرتاح مع الخزف السعودي</h2>
 R('<label for="gName">الاسم<input','<label for="gName">اسم الموظف<input');R('type="submit">ابدأ التصميم<','type="submit">دخول<')
 R('اكتب اسمك عشان نجهز الكتالوج باسمك.";err','اكتب اسمك.";err')
 # a customer opening a shared design is not asked for a staff sign-in
-R('showWho();if(!CUSTOMER)openGate();','showWho();if(!CUSTOMER&&!/[#&]s=/.test(location.hash))openGate();')
+R('showWho();if(!CUSTOMER)openGate();','showWho();if(!CUSTOMER&&!/[#&][sk]=/.test(location.hash))openGate();')
 # names inside the PDF
 R('<span>فريق المبيعات الخارجية · Outdoor Team</span>${CUSTOMER?`<span>العميل: ${esc(CUSTOMER.name)} · <span dir="ltr">${esc(CUSTOMER.phone)}</span></span>`:""}</div>`;',
   '${CLIENT?`<span>العميل: ${esc(CLIENT.name)}${CLIENT.phone?` · <bdi dir="ltr">${esc(CLIENT.phone)}</bdi>`:""}</span>`:"<span>فريق المبيعات الخارجية</span>"}${CUSTOMER?`<span>الموظف المسؤول: ${esc(CUSTOMER.name)} · <bdi dir="ltr">${esc(CUSTOMER.phone)}</bdi></span>`:""}</div>`;')
