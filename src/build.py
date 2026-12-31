@@ -5,7 +5,7 @@ def R(a,b,n=1):
     global s
     assert s.count(a)==n,(s.count(a),a[:90]);s=s.replace(a,b)
 i=s.index('<div id="app">');s=s[:i]+'<style>\n'+open('src/app.css',encoding='utf-8').read()+'</style>\n'+s[i:]
-R('}\n\npaint();\n})();','}\n\npaint();\n'+open('src/app.js',encoding='utf-8').read()+'})();')
+R('}\n\npaint();\n})();','}\n\npaint();\n'+open('src/app.js',encoding='utf-8').read().replace('/* ---------- start ---------- */',open('src/ai.js',encoding='utf-8').read()+'\n/* ---------- start ---------- */')+'})();')
 # staff member signs in once; the customer is entered at export
 s=s.replace('"scc-customer"','"scc-emp"')
 R('let CUSTOMER=null;try','let CLIENT=null,CUSTOMER=null;try')

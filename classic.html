@@ -2100,7 +2100,7 @@ const pick=(q,M)=>Object.keys(M).filter(k=>M[k].some(w=>q.includes(N(w))));
 /* tile colour from its thumbnail (computed once) */
 const TC={};let tcReady=null;
 function tileColours(){if(tcReady)return tcReady;tcReady=Promise.all(TILES.map(t=>new Promise(ok=>{const src=t.thumb||(t._p&&t._p.thumb);if(!src||TC[t.code])return ok();const im=new Image();im.onload=()=>{try{const c=document.createElement("canvas");c.width=c.height=12;const x=c.getContext("2d");x.drawImage(im,0,0,12,12);const d=x.getImageData(0,0,12,12).data;let r=0,g=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}const n=d.length/4;r/=n;g/=n;b/=n;const L=.299*r+.587*g+.114*b,ch=Math.max(r,g,b)-Math.min(r,g,b),k=new Set();
-  if(L>205&&ch<22)k.add("white");if(L<75)k.add("black");if(L<125)k.add("dark");if(L>175)k.add("light");if(ch<14&&L>=75&&L<=205)k.add("grey");if(r>b+10&&L>=140&&ch<70)k.add("beige");if(r>b+18&&L<150&&L>=55)k.add("brown");TC[t.code]=k}catch(e){}ok()};im.onerror=()=>ok();im.src=src}))).catch(()=>0);return tcReady}
+  if(L>205&&ch<22)k.add("white");if(L<75)k.add("black");if(L<125)k.add("dark");if(L>175)k.add("light");if(ch<14&&L>=75&&L<=205)k.add("grey");if(b>r+15&&b>=g)k.add("blue");if(g>r+10&&g>=b)k.add("green");if(r>b+10&&L>=140&&ch<70)k.add("beige");if(r>b+18&&L<150&&L>=55)k.add("brown");TC[t.code]=k}catch(e){}ok()};im.onerror=()=>ok();im.src=src}))).catch(()=>0);return tcReady}
 const tName=t=>t.name.replace(/^Ceramic (Wall|Floor) Tile /,"");
 const zoneOf=q=>has(q,"واجه","facade")?"facade":has(q,"حوش","احواش","ساحه","حديقه","court","مدخل")?"court":has(q,"سطح","اسطح","roof")?"roof":has(q,"مسبح","مسابح","pool")?"pool":has(q,"جدار","جدران","حيط","wall")?"wall":has(q,"ارض","ارضيات","ارضيه","floor")?"floor":null;
 function parse(q0){const q=N(q0);const o={q};
@@ -2243,7 +2243,7 @@ async function answer(q0){const o=parse(q0);await tileColours();
     ["toilet","vanity","mixer","shower","shattaf","mirror","acc","drain"].forEach(c=>{const p=best(c);if(p&&!used.has(p.code)){used.add(p.code);set.push(catX(p))}});
     const tileO={...o,w:null,h:null,t:null,zone:null,src:o.src};const tcol=o.col.filter(c=>["white","black","grey","beige","brown","light","dark"].includes(c));
     const tb=(zone,colz)=>TILES.filter(t=>(t.zones||[]).includes(zone)).map(t=>[scoreTile(t,{...tileO,zone,col:colz,sty:o.sty.length?o.sty:[]},true),t]).filter(a=>a[0]>-1).sort((a,b)=>b[0]-a[0]);
-    const wt=tb("wall",tcol.length?tcol:["light"])[0],ft=tb("floor",tcol.length?tcol.concat(["dark"]).slice(0,2):["grey"])[0];
+    const wt=tb("wall",tcol.length?tcol:["light"])[0],ft=tb("floor",tcol.length?(tcol.some(c=>c==="beige"||c==="brown")?tcol:tcol.concat(["dark"])).slice(0,2):["grey"])[0];
     const tiles=[];if(wt)tiles.push({...tileX(wt[1]),bath:"wall",role:"بلاط الجدران"});if(ft)tiles.push({...tileX(ft[1]),bath:"floor",role:"بلاط الأرضية"});
     return{text:`جهّزت لك تصميم دورة مياه متكامل${o.col.length?" باللون اللي طلبته":""}${o.sty.length?" وبالستايل المطلوب":""}. تقدر تطبّقه كامل على البيت أو تصدّره كتالوج:`,items:tiles.concat(set),theme:true}}
   if(o.cats.length&&!o.isTile||o.cats.some(c=>!["stairs"].includes(c))&&o.cats.length){const c0=o.cats[0];
@@ -2316,6 +2316,7 @@ ad.querySelector("#aForm").onsubmit=e=>{e.preventDefault();send(inp.value)};
 ad.querySelector("#aClose").onclick=()=>ad.hidden=true;ad.onclick=e=>{if(e.target===ad)ad.hidden=true};
 const THEMES=["دورة مياه بيضاء كلاسيك","دورة مياه رمادي مودرن","دورة مياه بيج دافئ","دورة مياه أسود مطفي وبلاط رخامي","دورة مياه بلاط خشبي"];
 function aiBack(on){let b=document.getElementById("aiBack");if(!b){b=document.createElement("button");b.id="aiBack";b.type="button";b.className="homebtn stchip";b.textContent="💬 رجوع للمساعد · جرّب تصميم ثاني";b.style.cssText="right:12px;left:auto;top:auto;bottom:52px;background:var(--accent);color:#fff";b.onclick=()=>{window.openAssistant();setTimeout(()=>{log.scrollTop=log.scrollHeight},50)};document.querySelector(".stagewrap").appendChild(b)}b.hidden=!on}
+window.__ai={N,parse,answer,DSI,TC,tileColours,fam1,famByName,famTiles,colData,apply};
 window.openAssistant=()=>{aiBack(false);ad.hidden=false;if(!log.children.length)msg("b","هلا فيك 👋 أنا مساعد الخزف السعودي.\nاكتب لي وش تحتاج بالمواصفات (النوع، المقاس، السماكة، اللون، مطفي أو لامع، مكان الاستخدام)، أو اطلب فكرة تصميم دورة مياه بلون معيّن، وأنا أطلع لك الخيارات المناسبة.\n\n✦ جديد: اكتب اسم أي تصميم (مثل Statuario) أشوف لك كل مقاساته، أو اطلب «تصاميم بأكثر من مقاس» أو «تصميم شبيه بـ…»، وتقدر تصدّر اختياراتك «كتالوج المجموعات».");tileColours();setTimeout(()=>inp.focus(),60)};
 {const b=document.createElement("button");b.className="homebtn stchip";b.type="button";b.id="aiBtn";b.textContent="💬 المساعد الذكي";b.style.cssText="right:auto;left:12px;top:172px;background:var(--accent);color:#fff";b.onclick=window.openAssistant;document.querySelector(".stagewrap").appendChild(b)}
 }
