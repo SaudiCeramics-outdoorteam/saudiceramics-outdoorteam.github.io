@@ -108,9 +108,9 @@ function done(L,nm){if(!Array.isArray(L))L=[[L,nm]];const s=sheet("dnS",false,L.
 /* ---------- product details ---------- */
 let hdP=null;
 /* the tile on its own: best local file, and the shop's 1000 px photo where there is one */
-let FC={};fetch("data/faces.json?v=7").then(r=>r.json()).then(o=>{FC=o;if(view==="products"&&faceV&&$("pg"))vProducts.draw()}).catch(()=>{});
+let FC={};fetch("data/faces.json?v=8").then(r=>r.json()).then(o=>{FC=o;if(view==="products"&&faceV&&$("pg"))vProducts.draw()}).catch(()=>{});
 let faceV=LS.get("scc-face",0);
-const RM2=new Set(["110138881701016","110109695900916","110109675900916"]);const FAL={"110101625900916":4,"110101635900916":4,"110101620700904":4,"110159455900916":12,"110159465900916":12,"110159535900916":12,"110159545900916":12,"110159475900916":12,"110159485900916":12,"110159452501016":12,"110159532501016":12,"110159472501016":12};const faceU=t=>FC[t.code]?NC(FC[t.code]):t.thumb;window.__faceU=faceU;const facRoom=t=>`data/nc/${t.code}_room.jpg`;window.__facRoom=facRoom;
+const RM2=new Set(["110101655900916", "110158112401416", "110158122401416", "110126082501516", "110138911701016", "110126072501516", "110139002401416", "110139012401416", "110126062501516"]);const FAL={"110101625900916":4,"110101635900916":4,"110101620700904":4,"110159455900916":12,"110159465900916":12,"110159535900916":12,"110159545900916":12,"110159475900916":12,"110159485900916":12,"110159452501016":12,"110159532501016":12,"110159472501016":12};const faceU=t=>FC[t.code]?NC(FC[t.code]):t.thumb;window.__faceU=faceU;const facRoom=t=>`data/nc/${t.code}_room.jpg`;window.__facRoom=facRoom;
 async function faceHd(t){const m=await (hdP=hdP||fetch("data/shop.json?v=2").then(r=>r.json()).catch(()=>({})));if(m[t.code]==null)return"";const h=new Image(),u=`https://shop.saudiceramics.com/media/catalog/product/${t.code[0]}/${t.code[1]}/${t.code}${m[t.code]}.jpg`;return new Promise(r=>{h.onload=()=>r(h.naturalWidth>500?u:"");h.onerror=()=>r("");h.src=u})}
 async function detail(x){const it=mkItem(x),t=it.tile,s=sheet("dtS",true,"تفاصيل المنتج"),k=key(x);try{track("تفاصيل منتج: "+it.code)}catch(e){}
   const rows=(t?tileSpec(t):[].concat(it.spec||[],it.full||[])).filter(r=>r&&r[1]!=null&&r[1]!==""&&r[1]!=="-"&&r[1]!=="—");
@@ -176,7 +176,7 @@ const ORT="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/";
 let tmP=null;
 const addJs=u=>new Promise((ok,no)=>{const e=document.createElement("script");e.src=u;e.onload=ok;e.onerror=no;document.head.appendChild(e)});
 const tmLoad=()=>tmP||(tmP=(async()=>{await addJs(ORT+"ort.wasm.min.js");ort.env.wasm.wasmPaths=ORT;ort.env.wasm.numThreads=1;
-  const[m,j]=await Promise.all([fetch("data/tilematch.onnx?v=1").then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}),fetch("data/tilematch.json?v=2").then(r=>r.json())]);
+  const[m,j]=await Promise.all([fetch("data/tilematch.onnx?v=1").then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}),fetch("data/tilematch.json?v=3").then(r=>r.json())]);
   const s=await ort.InferenceSession.create(m,{executionProviders:["wasm"]}),b=atob(j.e),e=new Int8Array(b.length);for(let i=0;i<b.length;i++)e[i]=b.charCodeAt(i);
   return{s,c:j.c,n:j.n,d:j.d,g:j.g||[],e}})().catch(e=>{tmP=null;throw e}));
 /* crop -> 224×224, halving in steps so fine veins are averaged and not skipped */
@@ -266,7 +266,7 @@ const thOk=x=>{const T=st.f.th||[];if(x.k!=="tile")return true;const z=tSz(x.o),
 const filt=(L,skip)=>{if(nrm(st.q))return L;const D=FD();return L.filter(x=>D.every(([k,,g])=>k===skip||!st.f[k]||!st.f[k].length||(k==="th"?thOk(x):g(x).some(v=>st.f[k].includes(v)))))};
 function cardSrc(x){if(x.k!=="tile")return[x.k==="cat"?(x.o.photo||x.o.img):x.k==="stairs"?x.o.photo:x.o.photo||x.o.img,""];const t=x.o,f=famOf(t);
   if(f){const p=f.l==="Porcelain",m=p?f.im[t.code]||{}:null;const face=p?m.f:(f.fc||{})[t.code];return[NC(p?(m.t||f.t||m.r):(f.t||f.r)),(FC[t.code]||"").startsWith("hf_")?t.thumb:face?NC(face):t.thumb]}
-  if(t.src==="fac")return[facRoom(t),faceU(t)];return[`data/th/${t.tpf||t.src+"_"+t.page}.jpg?v=5`,t.tpf?"":t.thumb]}
+  if(t.src==="fac")return[facRoom(t),faceU(t)];return[`data/th/${t.tpf||t.src+"_"+t.page}.jpg?v=6`,t.tpf?"":t.thumb]}
 function paintCard(c,on){c.classList.toggle("on",on);const b=c.querySelector(".ad");b.innerHTML=`<i class="cb">${on?ic("check"):""}</i><span>${on?"محدد":"حدد"}</span>`;b.setAttribute("aria-pressed",String(on))}
 function mkCard(x){const k=key(x),t=x.k==="tile"?x.o:null,V=t&&faceV,[a,b]=V?[faceU(t),""]:cardSrc(x),c=mk("div","pc"+(V?" tv":"")+(t?" tile":"")+(t&&t.tpf&&!famOf(t)?" bk":""));c.dataset.k=k;const mz=t?[...new Set(sibs(t).map(q=>tSz(q)))]:[];
   const r=t?Math.max(+t.w,+t.h)/Math.min(+t.w,+t.h):1;
